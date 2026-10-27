@@ -37,7 +37,7 @@ export async function POST(
       }
       try {
         const qaBusiness = await fetchQaBusinessDetail(Number(params.id))
-        if (!canAccessQaBusinessRecord(shell, profile, qaBusiness)) {
+        if (!await canAccessQaBusinessRecord(shell, profile, qaBusiness)) {
           return NextResponse.json({ error: 'Forbidden.' }, { status: 403 })
         }
         const endpoint = mediaType === 'logo' ? 'upload-logo' : 'upload-cover-photo'

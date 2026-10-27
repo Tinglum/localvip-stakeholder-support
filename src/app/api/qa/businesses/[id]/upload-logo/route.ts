@@ -20,7 +20,7 @@ async function handleUpload(
   if (!business) {
     return NextResponse.json({ error: 'Business not found.' }, { status: 404 })
   }
-  if (!canAccessQaBusinessRecord(access.shell, access.session.profile, business)) {
+  if (!await canAccessQaBusinessRecord(access.shell, access.session.profile, business)) {
     return NextResponse.json({ error: 'Forbidden.' }, { status: 403 })
   }
 

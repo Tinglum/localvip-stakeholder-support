@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
   if ('error' in access) return access.error
 
   try {
-    const businesses = filterQaBusinessesForAccess(access.shell, access.session.profile, await fetchQaBusinessList())
+    const businesses = await filterQaBusinessesForAccess(access.shell, access.session.profile, await fetchQaBusinessList())
     const routeId = request.nextUrl.searchParams.get('id')
     const qaId = request.nextUrl.searchParams.get('qaId')
     const targetId = (routeId || qaId || '').trim()

@@ -77,7 +77,7 @@ export async function GET(
 
   try {
     const business = await fetchQaBusinessDetail(qaBusinessId)
-    if (!canAccessQaBusinessRecord(access.shell, access.session.profile, business)) {
+    if (!await canAccessQaBusinessRecord(access.shell, access.session.profile, business)) {
       return NextResponse.json({ error: 'Forbidden.' }, { status: 403 })
     }
     return NextResponse.json(business)
@@ -112,7 +112,7 @@ export async function PUT(
       const linkedQaBusinessId = getQaAccountIdFromLocal(localBusiness)
       if (linkedQaBusinessId !== null) {
         const qaBusiness = await fetchQaBusinessDetail(linkedQaBusinessId)
-        if (!canAccessQaBusinessRecord(access.shell, access.session.profile, qaBusiness)) {
+        if (!await canAccessQaBusinessRecord(access.shell, access.session.profile, qaBusiness)) {
           return NextResponse.json({ error: 'Forbidden.' }, { status: 403 })
         }
       }
@@ -140,7 +140,7 @@ export async function PUT(
     }
 
     const business = await fetchQaBusinessDetail(qaBusinessId)
-    if (!canAccessQaBusinessRecord(access.shell, access.session.profile, business)) {
+    if (!await canAccessQaBusinessRecord(access.shell, access.session.profile, business)) {
       return NextResponse.json({ error: 'Forbidden.' }, { status: 403 })
     }
 

@@ -19,7 +19,7 @@ import { fetchQaBusinessDetail } from '@/lib/server/qa-dashboard-businesses'
 async function buildQaResource(session: ResolvedAuthSession, businessId: string) {
   const business = await fetchQaBusinessDetail(Number(businessId))
   const shell = getStakeholderShell(session.profile)
-  if (!canAccessQaBusinessRecord(shell, session.profile, business)) {
+  if (!await canAccessQaBusinessRecord(shell, session.profile, business)) {
     return NextResponse.json({ error: 'Forbidden.' }, { status: 403 })
   }
 

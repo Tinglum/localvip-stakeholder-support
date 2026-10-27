@@ -1,6 +1,7 @@
 import type { Profile } from '@/lib/types/database'
 import type { QaBusinessDetail, QaBusinessListItem } from '@/lib/crm-api'
 import type { StakeholderShell } from '@/lib/stakeholder-access'
+import { fetchPortalBusinessAccounts } from '@/lib/server/portal-business'
 
 function normalizeEmail(value: string | null | undefined) {
   if (typeof value !== 'string') return null
@@ -26,13 +27,7 @@ function numericId(value: unknown) {
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null
 }
 
-export function canAccessQaBusinessRecord(
-  shell: StakeholderShell,
-  profile: Profile,
-  business: QaBusinessListItem | QaBusinessDetail,
-) {
-  if (shell !== 'business') return true
-
+function isNamedOwner(profile: Profile, business: QaBusinessListItem | QaBusinessDetail) {
   const userEmail = normalizeEmail(profile.email)
   const ownerEmail = normalizeEmail(business.ownerEmail)
   if (userEmail && ownerEmail && userEmail === ownerEmail) return true
@@ -46,13 +41,42 @@ export function canAccessQaBusinessRecord(
     && userQaId === ownerUserId
 }
 
-export function filterQaBusinessesForAccess(
+/**
+ * Business account ids the backend says this user belongs to: AccountUsers
+ * members and Admin-level business employees (Business/by-user/{id}/accounts).
+ * Without it, an Admin employee - who is neither the owner email nor the
+ * primary user - would be filtered out of a business the backend lets them run.
+ */
+async function memberBusinessIds(profile: Profile): Promise<Set<number>> {
+  const userQaId = getQaUserId(profile)
+  if (userQaId === null) return new Set()
+  const accounts = await fetchPortalBusinessAccounts(userQaId)
+  return new Set((accounts ?? []).map((account) => account.accountId))
+}
+
+export async function canAccessQaBusinessRecord(
+  shell: StakeholderShell,
+  profile: Profile,
+  business: QaBusinessListItem | QaBusinessDetail,
+) {
+  if (shell !== 'business') return true
+  if (isNamedOwner(profile, business)) return true
+  const id = numericId(business.id)
+  return id !== null && (await memberBusinessIds(profile)).has(id)
+}
+
+export async function filterQaBusinessesForAccess(
   shell: StakeholderShell,
   profile: Profile,
   businesses: QaBusinessListItem[],
 ) {
   if (shell !== 'business') return businesses
-  return businesses.filter((business) => canAccessQaBusinessRecord(shell, profile, business))
+  const owned = businesses.filter((business) => isNamedOwner(profile, business))
+  const members = await memberBusinessIds(profile)
+  return businesses.filter((business) => {
+    const id = numericId(business.id)
+    return owned.includes(business) || (id !== null && members.has(id))
+  })
 }
 
 export function normalizeQaBusinessSetupPayload(body: Record<string, unknown>) {
