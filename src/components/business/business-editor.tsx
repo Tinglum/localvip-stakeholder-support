@@ -27,6 +27,7 @@ import {
   Loader2,
   Plus,
   RefreshCw,
+  Lock,
   Search,
   X,
 } from 'lucide-react'
@@ -201,6 +202,11 @@ export interface BusinessEditor {
   stripeStatus: StripeOnboardingStatus | null
   stripeLoading: boolean
   stripeError: string | null
+  /**
+   * The viewer is not the business owner (an Admin employee), so Stripe and
+   * payouts are not theirs to see or change. The backend answers 403 for them.
+   */
+  stripeManagedByOwner: boolean
   openingStripe: boolean
   openStripeOnboarding: () => Promise<void>
   refreshStripe: () => void
@@ -260,6 +266,7 @@ export function useBusinessEditor(): BusinessEditor {
   const [stripeStatus, setStripeStatus] = React.useState<StripeOnboardingStatus | null>(null)
   const [stripeLoading, setStripeLoading] = React.useState(true)
   const [stripeError, setStripeError] = React.useState<string | null>(null)
+  const [stripeManagedByOwner, setStripeManagedByOwner] = React.useState(false)
   const [stripeRefreshKey, setStripeRefreshKey] = React.useState(0)
   const [openingStripe, setOpeningStripe] = React.useState(false)
   const [captureOfferId, setCaptureOfferId] = React.useState<string | null>(null)
@@ -299,6 +306,17 @@ export function useBusinessEditor(): BusinessEditor {
       const query = `?businessId=${encodeURIComponent(qaBusinessId)}`
       const response = await fetch(`/api/business-portal/stripe-onboarding${query}`, { cache: 'no-store' })
       const result = await response.json().catch(() => ({}))
+      // Stripe is owner-only. A 403 for someone who is not the owner email is an
+      // Admin employee, not a fault: say who manages it instead of an error.
+      // An owner can still get a 403 (unconfirmed email), so that stays an error.
+      const viewerEmail = profile.email?.trim().toLowerCase() || ''
+      const ownerEmail = business.email?.trim().toLowerCase() || ''
+      if (response.status === 403 && viewerEmail !== ownerEmail) {
+        setStripeStatus(null)
+        setStripeManagedByOwner(true)
+        return null
+      }
+      setStripeManagedByOwner(false)
       if (!response.ok || result.error) throw new Error(result.error || 'Stripe status could not be loaded.')
       const parsed = parseStripeOnboardingStatus(result)
       if (!parsed) throw new Error('Stripe returned an invalid status response.')
@@ -311,7 +329,7 @@ export function useBusinessEditor(): BusinessEditor {
     } finally {
       setStripeLoading(false)
     }
-  }, [business, qaBusinessId])
+  }, [business, profile.email, qaBusinessId])
 
   React.useEffect(() => {
     void refreshStripeStatus()
@@ -800,6 +818,7 @@ export function useBusinessEditor(): BusinessEditor {
     stripeStatus,
     stripeLoading,
     stripeError,
+    stripeManagedByOwner,
     openingStripe,
     openStripeOnboarding,
     refreshStripe: () => setStripeRefreshKey((value) => value + 1),
@@ -1296,9 +1315,27 @@ export function CaptureFields({
 }
 
 export function StripeFields({ editor }: { editor: BusinessEditor }) {
-  const { stripeStatus, stripeLoading, stripeError, openingStripe } = editor
+  const { stripeStatus, stripeLoading, stripeError, stripeManagedByOwner, openingStripe } = editor
   const requirements = stripeStatus ? stripeRequirementLabels(stripeStatus) : []
   const onboardingStarted = stripeStatus?.onboardingStarted === true
+
+  if (!stripeLoading && stripeManagedByOwner) {
+    return (
+      <div className="flex items-start gap-4 rounded-2xl border border-surface-200 bg-surface-50 px-5 py-5">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface-200 text-surface-600">
+          <Lock className="h-5 w-5" />
+        </span>
+        <div>
+          <p className="text-base font-semibold text-surface-900">Managed by the business owner</p>
+          <p className="mt-1 max-w-2xl text-sm leading-6 text-surface-600">
+            Stripe, bank details and payouts stay with the owner
+            {editor.business?.email ? <> ({editor.business.email})</> : null}. You can still see this
+            business&apos;s payments under Transactions in the LocalVIP app.
+          </p>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-5">
