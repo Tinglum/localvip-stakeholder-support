@@ -22,7 +22,7 @@ export async function GET(request: NextRequest, { params }: { params: { causeId:
   const access = await requireQaRouteAccess(['admin', 'field', 'launch_partner'])
   if ('error' in access) return access.error
   try {
-    const code = request.nextUrl.searchParams.get('code')?.trim() || ''
+    const code = request.nextUrl.searchParams.get('referralCode')?.trim() || ''
     const causeUserId = await resolveCauseUserId(params.causeId, code)
     if (!causeUserId) return NextResponse.json({ causeUserId: null, referrer: null })
     const detail = await fetchQaNodeDetail(causeUserId)

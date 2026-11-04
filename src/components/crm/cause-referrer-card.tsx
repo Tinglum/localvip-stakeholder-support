@@ -37,13 +37,15 @@ export function CauseReferrerCard({
   const [saving, setSaving] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
 
+  // Never name a query parameter `code`: the middleware treats ?code= as an
+  // OAuth callback, and the failed callback signs the user out.
   const base = causeId ? `/api/dashboard/causes/${encodeURIComponent(String(causeId))}/referrer` : null
 
   React.useEffect(() => {
     if (!base || !referralCode) { setLoading(false); setHasUser(false); return }
     let cancelled = false
     setLoading(true)
-    void fetch(`${base}?code=${encodeURIComponent(referralCode)}`, { cache: 'no-store' })
+    void fetch(`${base}?referralCode=${encodeURIComponent(referralCode)}`, { cache: 'no-store' })
       .then((r) => r.json().catch(() => null))
       .then((json) => {
         if (cancelled) return
