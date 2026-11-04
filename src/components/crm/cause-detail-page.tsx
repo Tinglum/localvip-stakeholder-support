@@ -54,7 +54,6 @@ import {
 import { LogInAsButton } from '@/components/crm/log-in-as-button'
 import { RealLogInAsButton } from '@/components/crm/real-log-in-as-button'
 import { OpenInWebappButton } from '@/components/crm/open-in-webapp-button'
-import { QaImportedFieldsPanel, QaWritebackWishlistTable, type QaImportedFact, type QaWritebackRow } from '@/components/crm/qa-linking-panels'
 import {
   CauseInitialConnectionModal,
   LeaderConversationModal,
@@ -309,32 +308,6 @@ export default function CauseDetailPage() {
       setLaunchBusy(false)
     }
   }
-  const qaImportedFacts = React.useMemo<QaImportedFact[]>(() => {
-    if (!cause || !qaLinkedCauseId) return []
-
-    return [
-      { label: 'QA nonprofit ID', value: String(qaLinkedCauseId) },
-      { label: 'Name', value: cause.name },
-      { label: 'Headline', value: cause.headline },
-      { label: 'Primary contact', value: cause.owner_name },
-      { label: 'Contact email', value: cause.owner_email || cause.email },
-      { label: 'Contact phone', value: cause.owner_phone || cause.phone },
-      { label: 'Address 1', value: cause.address1 },
-      { label: 'Address 2', value: cause.address2 },
-      { label: 'Full address', value: cause.full_address || cause.address },
-      { label: 'City', value: cause.city_name },
-      { label: 'State', value: cause.state },
-      { label: 'Zip code', value: cause.zip_code },
-      { label: 'Country', value: cause.country },
-      { label: 'Description', value: cause.description },
-      { label: 'Marketing', value: cause.marketing !== null && cause.marketing !== undefined ? String(cause.marketing) : null },
-      { label: 'Transaction fee', value: cause.tx_fee !== null && cause.tx_fee !== undefined ? String(cause.tx_fee) : null },
-      { label: 'Sales tax', value: cause.sales_tax !== null && cause.sales_tax !== undefined ? String(cause.sales_tax) : null },
-      { label: 'Tax ID', value: cause.tax_id },
-      { label: 'Time zone', value: cause.time_zone },
-      { label: 'QA status', value: cause.active === null || cause.active === undefined ? null : cause.active ? 'Active' : 'Inactive' },
-    ]
-  }, [cause, qaLinkedCauseId])
 
   // ── Codes + Material Engine ──
   const [engineMessage, setEngineMessage] = React.useState<string | null>(null)
@@ -370,27 +343,6 @@ export default function CauseDetailPage() {
     else if (generationTemplates) void handleGenerateMaterials()
   }
 
-  const writebackRows = React.useMemo<QaWritebackRow[]>(() => {
-    if (!cause) return []
-
-    const rows: QaWritebackRow[] = []
-    const pushRow = (field: string, currentValue: string | null | undefined, qaNeed: string, status = 'Needs QA field') => {
-      if (!currentValue || !String(currentValue).trim()) return
-      rows.push({ field, currentValue: String(currentValue), qaNeed, status })
-    }
-
-    pushRow('Dashboard stage', ONBOARDING_STAGES[cause.stage]?.label || cause.stage, 'onboarding_stage + write API')
-    pushRow('Cause type', cause.type, 'cause_type / nonprofit_type')
-    pushRow('Campaign link', campaign?.name, 'campaign_id or account_campaign relation')
-    pushRow('Linked businesses', linkedBusinesses.length > 0 ? `${linkedBusinesses.length} linked business${linkedBusinesses.length === 1 ? '' : 'es'}` : null, 'business-to-cause relation table + APIs')
-    pushRow('Generated materials', generatedCount > 0 ? `${generatedCount} generated asset${generatedCount === 1 ? '' : 's'}` : null, 'materials domain + assignment APIs', 'Needs QA workflow domain')
-    pushRow('QR codes', causeQrCodes.length > 0 ? `${causeQrCodes.length} linked QR code${causeQrCodes.length === 1 ? '' : 's'}` : null, 'qr code domain + relation APIs', 'Needs QA workflow domain')
-    pushRow('Outreach activity', outreach.length > 0 ? `${outreach.length} logged ${outreach.length === 1 ? 'activity' : 'activities'}` : null, 'outreach activity table + read/write APIs', 'Needs QA workflow domain')
-    pushRow('Tasks', tasks.length > 0 ? `${tasks.length} tracked task${tasks.length === 1 ? '' : 's'}` : null, 'tasks table + read/write APIs', 'Needs QA workflow domain')
-    pushRow('Notes', notes.length > 0 ? `${notes.length} saved note${notes.length === 1 ? '' : 's'}` : null, 'notes table + read/write APIs', 'Needs QA workflow domain')
-
-    return rows
-  }, [campaign?.name, cause, causeQrCodes.length, generatedCount, linkedBusinesses.length, notes.length, outreach.length, tasks.length])
 
   // ── Execution engine ──
   const executionSteps = React.useMemo(() => {
@@ -1999,24 +1951,6 @@ export default function CauseDetailPage() {
           </div>
         </div>
       )}
-
-      {/* ══════════════════════════════════════════════════════════
-          QA PANELS (bottom — for reference only)
-         ══════════════════════════════════════════════════════════ */}
-      {qaImportedFacts.length > 0 && (
-        <QaImportedFieldsPanel
-          title="Imported From QA"
-          description="These values are refreshed from QA whenever this cause or nonprofit record is opened."
-          facts={qaImportedFacts}
-          accentLabel="QA cause fields"
-        />
-      )}
-
-      <QaWritebackWishlistTable
-        title="Dashboard Info To Add To QA Later"
-        description="This is the dashboard-only launch and follow-up data already attached to this record that still needs QA fields and write APIs."
-        rows={writebackRows}
-      />
 
       {/* ══════════════════════════════════════════════════════════
           LIFECYCLE MODALS

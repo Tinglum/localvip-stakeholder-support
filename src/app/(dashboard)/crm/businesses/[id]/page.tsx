@@ -27,7 +27,6 @@ import { LogInAsButton } from '@/components/crm/log-in-as-button'
 import { RealLogInAsButton } from '@/components/crm/real-log-in-as-button'
 import { OpenInWebappButton } from '@/components/crm/open-in-webapp-button'
 import { BusinessEmployeesPanel } from '@/components/business/business-employees-panel'
-import { QaImportedFieldsPanel, QaUniversalBacklogTable, type QaImportedFact } from '@/components/crm/qa-linking-panels'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -37,7 +36,6 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { ONBOARDING_STAGES } from '@/lib/constants'
-import { QA_DASHBOARD_BACKLOG_ROWS } from '@/lib/qa-dashboard-backlog'
 import { EMPTY_UUID, asUuid } from '@/lib/uuid'
 import { formatDate, formatDateTime } from '@/lib/utils'
 import { useAuth } from '@/lib/auth/context'
@@ -254,32 +252,6 @@ export default function BusinessDetailPage() {
     .map(assignment => ({ assignment, profile: profileMap.get(assignment.stakeholder_id) }))
     .filter((item): item is { assignment: StakeholderAssignment; profile: Profile } => !!item.profile), [assignments, localEntityId, profileMap])
   const qaLinkedBusinessId = businessResponse?.qaBusinessId || biz?.qa_account_id || qaBusinessId || null
-  const qaImportedFacts = React.useMemo<QaImportedFact[]>(() => {
-    if (!biz || !qaLinkedBusinessId) return []
-
-    return [
-      { label: 'QA business ID', value: String(qaLinkedBusinessId) },
-      { label: 'Business name', value: biz.name },
-      { label: 'Headline', value: biz.headline },
-      { label: 'Owner name', value: biz.owner_name },
-      { label: 'Owner email', value: biz.owner_email || biz.email },
-      { label: 'Owner phone', value: biz.owner_phone || biz.phone },
-      { label: 'Address 1', value: biz.address1 },
-      { label: 'Address 2', value: biz.address2 },
-      { label: 'Full address', value: biz.full_address || biz.address },
-      { label: 'City', value: biz.city_name },
-      { label: 'State', value: biz.state },
-      { label: 'Zip code', value: biz.zip_code },
-      { label: 'Country', value: biz.country },
-      { label: 'Description', value: biz.description || biz.public_description },
-      { label: 'Marketing', value: biz.marketing !== null && biz.marketing !== undefined ? String(biz.marketing) : null },
-      { label: 'Transaction fee', value: biz.tx_fee !== null && biz.tx_fee !== undefined ? String(biz.tx_fee) : null },
-      { label: 'Sales tax', value: biz.sales_tax !== null && biz.sales_tax !== undefined ? String(biz.sales_tax) : null },
-      { label: 'Tax ID', value: biz.tax_id },
-      { label: 'Time zone', value: biz.time_zone },
-      { label: 'QA status', value: biz.active === null || biz.active === undefined ? null : biz.active ? 'Active' : 'Inactive' },
-    ]
-  }, [biz, qaLinkedBusinessId])
   const refetchBusinessDetail = React.useCallback(() => {
     refetchBusiness()
     refetchLocalState()
@@ -837,20 +809,6 @@ export default function BusinessDetailPage() {
               refetchWorkspace={refetchLocalState}
               onNavigateTab={(tab) => setActiveTab(tab as typeof activeTab)}
             />
-            {qaImportedFacts.length > 0 ? (
-              <QaImportedFieldsPanel
-                title="Imported From QA"
-                description="These values are refreshed from QA whenever this business record is opened."
-                facts={qaImportedFacts}
-                accentLabel="QA business fields"
-              />
-            ) : null}
-            <QaUniversalBacklogTable
-              title="Add To QA"
-              description="This is the shared backlog of dashboard functionality that still needs QA fields, write support, or new APIs before the dashboard can run fully server-side."
-              rows={QA_DASHBOARD_BACKLOG_ROWS}
-              actionHref="/qa-backlog"
-            />
           </div>
         )
       )}
@@ -1285,49 +1243,14 @@ function StripeAdminCard({ businessId, isAdmin }: { businessId: string; isAdmin:
 // ─── Overview Tab ───────────────────────────────────────────
 
 function QaBusinessSnapshot({ qaBusiness }: { qaBusiness: QaBusinessDetail }) {
-  const facts = [
-    { label: 'QA business ID', value: String(qaBusiness.id) },
-    { label: 'Active', value: qaBusiness.active ? 'Yes' : 'No' },
-    { label: 'Headline', value: qaBusiness.headline },
-    { label: 'Owner name', value: qaBusiness.ownerName },
-    { label: 'Owner email', value: qaBusiness.ownerEmail },
-    { label: 'Owner phone', value: qaBusiness.ownerPhone },
-    { label: 'Address 1', value: qaBusiness.address1 },
-    { label: 'Address 2', value: qaBusiness.address2 },
-    { label: 'Full address', value: qaBusiness.fullAddress },
-    { label: 'City', value: qaBusiness.city },
-    { label: 'State', value: qaBusiness.state },
-    { label: 'Zip code', value: qaBusiness.zipCode },
-    { label: 'Country', value: qaBusiness.country },
-    { label: 'Marketing', value: qaBusiness.marketing !== null ? String(qaBusiness.marketing) : null },
-    { label: 'Transaction fee', value: qaBusiness.txFee !== null ? String(qaBusiness.txFee) : null },
-    { label: 'Sales tax', value: qaBusiness.salesTax !== null ? String(qaBusiness.salesTax) : null },
-    { label: 'Tax ID', value: qaBusiness.taxId },
-    { label: 'Time zone', value: qaBusiness.timeZone },
-    { label: 'Image URL', value: qaBusiness.imageUrl },
-    { label: 'Created', value: formatDateTime(qaBusiness.createdDate) },
-  ].filter(item => item.value)
-
+  // #284: the blue "QA Business Payload" field dump was a build-time helper and
+  // is gone. The hours/socials editor that lived inside it is a real feature.
   return (
-    <Card className="border-sky-200 bg-sky-50/70">
+    <Card>
       <CardHeader>
-        <CardTitle className="text-base text-sky-950">QA Business Payload</CardTitle>
+        <CardTitle className="text-base">Opening hours &amp; social links</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
-        {qaBusiness.description && (
-          <div className="rounded-lg border border-sky-200 bg-white/80 px-4 py-3">
-            <p className="text-xs uppercase tracking-[0.16em] text-sky-700">Description</p>
-            <p className="mt-2 text-sm text-sky-950">{qaBusiness.description}</p>
-          </div>
-        )}
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {facts.map(item => (
-            <div key={item.label} className="rounded-lg border border-sky-200 bg-white/80 px-4 py-3">
-              <p className="text-xs uppercase tracking-[0.16em] text-sky-700">{item.label}</p>
-              <p className="mt-2 break-words text-sm text-sky-950">{item.value}</p>
-            </div>
-          ))}
-        </div>
+      <CardContent>
         <BusinessExtrasEditor businessId={qaBusiness.id} />
       </CardContent>
     </Card>
