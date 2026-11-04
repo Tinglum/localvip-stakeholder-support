@@ -61,7 +61,8 @@ export async function updateSession(request: NextRequest) {
     pathname.startsWith('/api/auth/login') ||
     pathname.startsWith('/api/auth/qa/') ||
     pathname.startsWith('/api/auth/session') ||
-    pathname.startsWith('/api/auth/logout')
+    pathname.startsWith('/api/auth/logout') ||
+    pathname === '/api/qa/user/forgot-password'
 
   if (!hasQaAuth && !hasDemoAuth && !isAuthRoute && !isPublicRoute) {
     const url = new URL('/login', getRequestPublicOrigin(request))

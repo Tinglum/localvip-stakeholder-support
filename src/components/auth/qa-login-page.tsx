@@ -63,6 +63,33 @@ export function QaLoginPage({
   // expire, so a kept session ends only when the user signs out.
   const [keepLoggedIn, setKeepLoggedIn] = React.useState(true)
   const isOidcCallback = !!code && !!state
+  const [forgotMode, setForgotMode] = React.useState(false)
+  const [forgotMessage, setForgotMessage] = React.useState<string | null>(null)
+
+  const handleForgotPassword = React.useCallback(async (event: React.FormEvent) => {
+    event.preventDefault()
+    setClientError(null)
+    setForgotMessage(null)
+    if (!email.trim()) {
+      setClientError('Enter your email.')
+      return
+    }
+    setSubmitting(true)
+    try {
+      const res = await fetch('/api/qa/user/forgot-password', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email: email.trim() }),
+      })
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error((json as { error?: string }).error || 'Could not send the reset email.')
+      setForgotMessage((json as { message?: string }).message || 'Check your email for a reset link.')
+    } catch (err) {
+      setClientError(err instanceof Error ? err.message : 'Could not send the reset email.')
+    } finally {
+      setSubmitting(false)
+    }
+  }, [email])
   // Never auto-bounce to the QA login page: the dashboard has its own sign-in
   // form below. The QA OAuth flow stays available as a fallback button, and the
   // OIDC callback (isOidcCallback) is still handled if someone returns from it.
@@ -314,6 +341,36 @@ export function QaLoginPage({
               </div>
             ) : null}
 
+            {forgotMode ? (
+              <form onSubmit={handleForgotPassword} className="mt-6 space-y-3">
+                <p className="text-sm text-surface-600">
+                  Enter your email and we will send you a link to choose a new password.
+                </p>
+                {forgotMessage ? (
+                  <div className="rounded-2xl border border-success-200 bg-success-50 px-4 py-3 text-sm text-success-700">
+                    {forgotMessage}
+                  </div>
+                ) : null}
+                <Input
+                  type="email"
+                  placeholder="Email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="email"
+                  required
+                />
+                <Button type="submit" className="w-full" disabled={submitting}>
+                  {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Sending…</> : 'Send reset link'}
+                </Button>
+                <button
+                  type="button"
+                  className="w-full text-center text-sm font-medium text-brand-600 hover:text-brand-700"
+                  onClick={() => { setForgotMode(false); setForgotMessage(null); setClientError(null) }}
+                >
+                  Back to sign in
+                </button>
+              </form>
+            ) : (
             <form onSubmit={handlePasswordLogin} className="mt-6 space-y-3">
               <Input
                 type="email"
@@ -331,6 +388,15 @@ export function QaLoginPage({
                 autoComplete="current-password"
                 required
               />
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  className="text-sm font-medium text-brand-600 hover:text-brand-700"
+                  onClick={() => { setForgotMode(true); setClientError(null) }}
+                >
+                  Forgot password?
+                </button>
+              </div>
               <label className="flex items-start gap-2.5 py-1 text-sm text-surface-600">
                 <input
                   type="checkbox"
@@ -351,6 +417,7 @@ export function QaLoginPage({
                 {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Signing in…</> : <>Sign in <ArrowRight className="h-4 w-4" /></>}
               </Button>
             </form>
+            )}
 
             <div className="mt-6 flex items-center gap-3 text-xs text-surface-400">
               <span className="h-px flex-1 bg-surface-200" /> or <span className="h-px flex-1 bg-surface-200" />
