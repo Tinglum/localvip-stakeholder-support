@@ -1,5 +1,6 @@
 'use client'
 
+import { normalizeWebsite } from '@/lib/normalize-website'
 import * as React from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -235,7 +236,7 @@ export default function BusinessesPage() {
       state: formState.trim(),
       zipCode: formZipCode.trim(),
       country: formCountry.trim(),
-      website: formWebsite || null,
+      website: normalizeWebsite(formWebsite),
       category: formCategory || null,
       source: formSource || null,
       brand: formBrand,

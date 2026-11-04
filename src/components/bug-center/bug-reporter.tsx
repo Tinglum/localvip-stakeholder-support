@@ -76,6 +76,9 @@ export function BugReporter() {
   const [done, setDone] = React.useState(false)
 
   const [context, setContext] = React.useState<CapturedContext | null>(null)
+  // #282: when a form dialog is open, the report opens INSIDE it. Outside, it
+  // pulled focus out of the dialog, which dismissed the dialog and lost the form.
+  const [host, setHost] = React.useState<HTMLElement | null>(null)
   const [whatWrong, setWhatWrong] = React.useState('')
   const [expected, setExpected] = React.useState('')
   const [priority, setPriority] = React.useState<BugPriority>('need')
@@ -231,6 +234,7 @@ export function BugReporter() {
       }
 
       setContext({ screenshotBase64, pageUrl, userAgent, viewport, consoleErrors, networkErrors })
+      setHost(document.querySelector<HTMLElement>('[data-state="open"][role="dialog"]:not([data-bug-reporter])'))
       setOpen(true)
     } finally {
       setCapturing(false)
@@ -290,6 +294,7 @@ export function BugReporter() {
     <>
       <button
         type="button"
+        data-bug-reporter
         onClick={handleOpen}
         // Radix modals listen on document for pointer-down-outside and dismiss.
         // The button is portaled outside the modal, so a normal click would close
@@ -306,8 +311,8 @@ export function BugReporter() {
         {capturing ? <Loader2 className="h-5 w-5 animate-spin" /> : <Bug className="h-5 w-5" />}
       </button>
 
-      {open && (
-        <div className="pointer-events-auto fixed inset-0 z-[2147483645] flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" style={{ pointerEvents: 'auto' }}>
+      {open && createPortal(
+        <div data-bug-reporter className="pointer-events-auto fixed inset-0 z-[2147483645] flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" style={{ pointerEvents: 'auto' }}>
           <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-surface-100 px-5 py-4">
               <h2 className="flex items-center gap-2 text-base font-semibold text-surface-900">
@@ -389,7 +394,8 @@ export function BugReporter() {
               </Button>
             </div>
           </div>
-        </div>
+        </div>,
+        host && document.body.contains(host) ? host : document.body,
       )}
     </>,
     document.body,

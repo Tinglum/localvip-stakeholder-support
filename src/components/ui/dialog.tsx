@@ -27,11 +27,22 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => (
+>(({ className, children, onInteractOutside, onEscapeKeyDown, ...props }, ref) => (
   <DialogPortal>
     <DialogOverlay />
     <DialogPrimitive.Content
       ref={ref}
+      // #282: opening the bug reporter moved focus out of an open form dialog,
+      // which dismissed it and threw away everything typed. Clicks, focus and
+      // Escape inside the bug reporter never close the dialog underneath.
+      onInteractOutside={(event) => {
+        if (isInsideBugReporter(event.target)) event.preventDefault()
+        onInteractOutside?.(event)
+      }}
+      onEscapeKeyDown={(event) => {
+        if (isInsideBugReporter(event.target)) event.preventDefault()
+        onEscapeKeyDown?.(event)
+      }}
       className={cn(
         'fixed left-[50%] top-[50%] z-50 w-full max-w-lg translate-x-[-50%] translate-y-[-50%]',
         'rounded-xl border border-surface-200 bg-surface-0 p-6 shadow-panel',
@@ -48,6 +59,10 @@ const DialogContent = React.forwardRef<
   </DialogPortal>
 ))
 DialogContent.displayName = DialogPrimitive.Content.displayName
+
+function isInsideBugReporter(target: EventTarget | null): boolean {
+  return target instanceof Element && Boolean(target.closest('[data-bug-reporter]'))
+}
 
 const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
   <div className={cn('mb-4 flex flex-col gap-1.5', className)} {...props} />

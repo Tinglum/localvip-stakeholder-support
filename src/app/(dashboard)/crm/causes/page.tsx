@@ -1,5 +1,6 @@
 'use client'
 
+import { normalizeWebsite } from '@/lib/normalize-website'
 import * as React from 'react'
 import { useRouter } from 'next/navigation'
 import {
@@ -52,10 +53,16 @@ const TYPE_ICONS: Record<string, React.ReactNode> = {
   other: <Heart className="h-3.5 w-3.5" />,
 }
 
-const STAGE_OPTIONS = Object.entries(ONBOARDING_STAGES).map(([value, def]) => ({
-  value,
-  label: def.label,
-}))
+// "Not imported" (#189): causes with no dashboard stage yet. A sentinel value,
+// since an empty value means "no filter" in the DataTable.
+const NOT_IMPORTED_STAGE = '__not_imported'
+const STAGE_OPTIONS = [
+  { value: NOT_IMPORTED_STAGE, label: 'Not imported' },
+  ...Object.entries(ONBOARDING_STAGES).map(([value, def]) => ({
+    value,
+    label: def.label,
+  })),
+]
 
 const TYPE_OPTIONS = [
   { value: 'school', label: 'School' },
@@ -187,7 +194,8 @@ export default function CausesPage() {
 
   const filtered = React.useMemo(() => {
     let result = rows
-    if (filters.stage) result = result.filter(item => item.stage === filters.stage)
+    if (filters.stage === NOT_IMPORTED_STAGE) result = result.filter(item => !item.stage)
+    else if (filters.stage) result = result.filter(item => item.stage === filters.stage)
     if (filters.type) result = result.filter(item => item.type === filters.type)
     if (filters.brand) result = result.filter(item => item.brand === filters.brand)
     return result
@@ -235,7 +243,7 @@ export default function CausesPage() {
           type: form.type,
           brand: form.brand,
           stage: form.stage,
-          website: form.website.trim() || null,
+          website: normalizeWebsite(form.website),
           source: form.source.trim() || null,
           source_detail: 'Added from CRM causes page',
         }),
@@ -292,6 +300,14 @@ export default function CausesPage() {
           {TYPE_ICONS[item.type || 'other']}
           {item.type ? item.type.charAt(0).toUpperCase() + item.type.slice(1) : 'Nonprofit'}
         </span>
+      ),
+    },
+    {
+      key: 'brand',
+      header: 'Brand',
+      sortable: true,
+      render: item => (
+        <span className="text-surface-600">{item.brand ? (BRANDS[item.brand as keyof typeof BRANDS]?.label || item.brand) : '—'}</span>
       ),
     },
     {
@@ -565,8 +581,9 @@ export default function CausesPage() {
               <div className="space-y-2">
                 <label className="text-sm font-medium text-surface-700">Website</label>
                 <Input
-                  type="url"
-                  placeholder="https://example.org"
+                  type="text"
+                  inputMode="url"
+                  placeholder="example.org"
                   value={form.website}
                   onChange={event => handleFormChange('website', event.target.value)}
                 />

@@ -1598,8 +1598,8 @@ export default function OutreachScriptsPage() {
                   <Textarea
                     value={editorContent}
                     onChange={(e) => setEditorContent(e.target.value)}
-                    rows={18}
-                    className="min-h-[24rem] text-[15px] leading-7"
+                    rows={12}
+                    className="min-h-[14rem] max-h-[50vh] resize-y text-[15px] leading-7"
                   />
 
                   <div className="flex flex-wrap gap-2">
