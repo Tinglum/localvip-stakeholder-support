@@ -62,6 +62,7 @@ import {
   ActivationDecisionModal,
 } from '@/components/crm/cause-lifecycle-modals'
 import { BRANDS, ONBOARDING_STAGES } from '@/lib/constants'
+import { CauseReferrerCard } from '@/components/crm/cause-referrer-card'
 import { buildConsumerReferralUrl, MATERIAL_LIBRARY_FOLDERS } from '@/lib/material-engine'
 import type { CommunityCodes } from '@/lib/community-codes'
 import { EMPTY_UUID, asUuid } from '@/lib/uuid'
@@ -975,6 +976,11 @@ export default function CauseDetailPage() {
             </div>
           </CardContent>
         </Card>
+        <CauseReferrerCard
+          causeId={qaLinkedCauseId}
+          referralCode={(cause as { referral_code?: string | null }).referral_code || null}
+          canEdit={!readOnly}
+        />
       </div>
 
       {/* ── Tab navigation ── */}
