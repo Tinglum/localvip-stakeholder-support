@@ -60,7 +60,7 @@ export default function CustomersPage() {
   const [items, setItems] = React.useState<QaNodeListItem[]>([])
   const [totalCount, setTotalCount] = React.useState(0)
   const [page, setPage] = React.useState(1)
-  const [type] = React.useState<QaNodeType>('customer')
+  const [type, setType] = React.useState<QaNodeType>('customer')
   const [searchInput, setSearchInput] = React.useState('')
   const [search, setSearch] = React.useState('')
   const [loading, setLoading] = React.useState(true)
@@ -279,11 +279,31 @@ export default function CustomersPage() {
     <div className="space-y-6">
       <PageHeader
         title="Customers"
-        description="View all customers, search, and log in as any of them to test their experience."
+        description="View customers, business owners and cause owners, open anyone's profile and access, and log in as them to test their experience."
         actions={<Button onClick={() => { resetCreateForm(); setAddOpen(true) }}><Plus className="h-4 w-4" /> Add Customer</Button>}
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        {/* #168: open any person's profile from here - not only via a customer's
+            referrer link. Business and cause rows are their owner/login. */}
+        <div className="inline-flex rounded-lg border border-surface-200 bg-surface-50 p-0.5" role="group" aria-label="Show">
+          {([
+            ['customer', 'Customers'],
+            ['business', 'Business owners'],
+            ['cause', 'Cause owners'],
+            ['all', 'Everyone'],
+          ] as Array<[QaNodeType, string]>).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={type === value}
+              onClick={() => { setType(value); setPage(1) }}
+              className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${type === value ? 'bg-white text-surface-900 shadow-sm' : 'text-surface-600 hover:text-surface-900'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         <div className="relative flex-1 max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-surface-400" />
           <Input
