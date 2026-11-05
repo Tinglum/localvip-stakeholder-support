@@ -603,8 +603,12 @@ export async function fetchQaNetworkTree(
   accountId: number | string,
   depth = 10,
   window?: { startDate?: string | null; endDate?: string | null },
+  /** #304: a person's own tree (sysadmin only on the backend). */
+  userId?: number | string | null,
 ): Promise<QaNetworkTree> {
-  const params = new URLSearchParams({ accountId: String(accountId), depth: String(depth) })
+  const params = userId
+    ? new URLSearchParams({ userId: String(userId), depth: String(depth) })
+    : new URLSearchParams({ accountId: String(accountId), depth: String(depth) })
   if (window?.startDate) params.set('startDate', window.startDate)
   if (window?.endDate) params.set('endDate', window.endDate)
   const res = await fetchQaApi(`/api/dashboard/v1/Network/Tree?${params.toString()}`)
@@ -661,6 +665,8 @@ export interface QaNodeDetail {
     sharedUrl: string | null
     directReferralCount: number
     networkDepth: number
+    /** Everyone below this person, levels 1-10 (#302). */
+    communityCount?: number
     referrer: { userId: number; name: string; email: string | null; referralCode: string | null } | null
   }
   account: {

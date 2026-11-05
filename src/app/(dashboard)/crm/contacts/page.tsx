@@ -1,5 +1,6 @@
 'use client'
 
+import { DeleteNodesDialog } from '@/components/crm/delete-nodes-dialog'
 import * as React from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -61,6 +62,10 @@ export default function CustomersPage() {
   const [totalCount, setTotalCount] = React.useState(0)
   const [page, setPage] = React.useState(1)
   const [type, setType] = React.useState<QaNodeType>('customer')
+  // #300: tick rows, then act on them (delete for now).
+  const [selected, setSelected] = React.useState<Set<string>>(new Set())
+  const [bulkDeleteOpen, setBulkDeleteOpen] = React.useState(false)
+  const rowKey = (n: QaNodeListItem) => `${n.type}:${n.accountId}:${n.userId}`
   const [searchInput, setSearchInput] = React.useState('')
   const [search, setSearch] = React.useState('')
   const [loading, setLoading] = React.useState(true)
@@ -144,6 +149,8 @@ export default function CustomersPage() {
       setLoading(false)
     }
   }, [type, search, page])
+
+  React.useEffect(() => { setSelected(new Set()) }, [type, search, page])
 
   React.useEffect(() => {
     void load()
@@ -315,6 +322,22 @@ export default function CustomersPage() {
         </div>
       </div>
 
+      {selected.size > 0 && (
+        <div className="flex items-center gap-3 rounded-lg border border-surface-200 bg-surface-50 px-3 py-2 text-sm">
+          <span className="font-medium text-surface-800">{selected.size} selected</span>
+          <Button size="sm" variant="outline" className="border-danger-200 text-danger-700 hover:bg-danger-50" onClick={() => setBulkDeleteOpen(true)}>
+            Delete selected
+          </Button>
+          <button type="button" className="text-surface-500 hover:text-surface-800" onClick={() => setSelected(new Set())}>Clear</button>
+        </div>
+      )}
+      <DeleteNodesDialog
+        nodes={items.filter((n) => selected.has(rowKey(n))).map((n) => ({ userId: n.userId, accountId: n.accountId, type: String(n.type), name: n.name }))}
+        open={bulkDeleteOpen}
+        onOpenChange={setBulkDeleteOpen}
+        onDeleted={() => { setSelected(new Set()); void load() }}
+      />
+
       {error && (
         <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>
       )}
@@ -337,6 +360,15 @@ export default function CustomersPage() {
           <table className="w-full min-w-[920px] text-sm">
             <thead className="bg-surface-50 text-left text-xs uppercase tracking-wider text-surface-500">
               <tr>
+                <th className="w-10 px-4 py-3">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all on this page"
+                    className="h-4 w-4 accent-brand-600"
+                    checked={items.length > 0 && items.every((n) => selected.has(rowKey(n)))}
+                    onChange={(e) => setSelected(e.target.checked ? new Set(items.map(rowKey)) : new Set())}
+                  />
+                </th>
                 <th className="px-4 py-3 font-medium">Name</th>
                 <th className="px-4 py-3 font-medium">Type</th>
                 <th className="px-4 py-3 font-medium">Contact</th>
@@ -350,7 +382,20 @@ export default function CustomersPage() {
                 const meta = typeMeta(node.type)
                 const location = [node.city, node.state].filter(Boolean).join(', ')
                 return (
-                  <tr key={`${node.type}-${node.accountId}`} className="bg-white transition-colors hover:bg-surface-50">
+                  <tr key={rowKey(node)} className="bg-white transition-colors hover:bg-surface-50">
+                    <td className="w-10 px-4 py-3">
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${node.name}`}
+                        className="h-4 w-4 accent-brand-600"
+                        checked={selected.has(rowKey(node))}
+                        onChange={(e) => setSelected((prev) => {
+                          const next = new Set(prev)
+                          if (e.target.checked) next.add(rowKey(node)); else next.delete(rowKey(node))
+                          return next
+                        })}
+                      />
+                    </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <span className="text-surface-400">{meta.icon}</span>

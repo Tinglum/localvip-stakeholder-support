@@ -8,6 +8,9 @@
  * sequence — consumers exist only as AspNetUsers rows while businesses and causes
  * are Accounts joined via AccountUsers, and the caller should not have to care.
  */
+import { DeleteNodesDialog } from '@/components/crm/delete-nodes-dialog'
+import { NetworkTreeView } from '@/components/network/network-tree-view'
+import { ChangeReferrer } from '@/components/crm/change-referrer'
 import * as React from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -23,6 +26,7 @@ export default function CustomerDetailPage() {
   const id = params?.id
 
   const [node, setNode] = React.useState<QaNodeDetail | null>(null)
+  const [deleteOpen, setDeleteOpen] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   const [loading, setLoading] = React.useState(true)
   const [tab, setTab] = React.useState<TabKey>('overview')
@@ -93,6 +97,19 @@ export default function CustomerDetailPage() {
         >
           <ExternalLink className="h-4 w-4" /> View as
         </button>
+        {/* #303: two-step delete (soft: login disabled / account archived). */}
+        <button
+          onClick={() => setDeleteOpen(true)}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-danger-200 px-3 py-1.5 text-sm text-danger-700 hover:bg-danger-50"
+        >
+          Delete
+        </button>
+        <DeleteNodesDialog
+          nodes={[{ userId: node.userId, accountId: node.accountId, type: node.type, name: node.name }]}
+          open={deleteOpen}
+          onOpenChange={setDeleteOpen}
+          onDeleted={() => router.push('/crm/contacts')}
+        />
       </header>
 
       <nav className="flex gap-1 border-b border-surface-200">
@@ -231,12 +248,16 @@ function NetworkTab({ node }: { node: QaNodeDetail }) {
             </span>
           </p>
         )}
+        {/* #301: sysadmin can move this person to a different referrer. */}
+        <div className="mt-3">
+          <ChangeReferrer userId={node.userId} />
+        </div>
       </Card>
 
       <Card title="Reach">
         <dl className="grid grid-cols-2 gap-3">
           <Field
-            label="Direct referrals"
+            label="My Referrals"
             value={
               <span className="inline-flex items-center gap-1.5">
                 <Users className="h-4 w-4 text-surface-400" />
@@ -244,7 +265,9 @@ function NetworkTab({ node }: { node: QaNodeDetail }) {
               </span>
             }
           />
-          <Field label="Network depth" value={n.networkDepth} />
+          {/* #302: "network depth" counted levels ABOVE this person and read like
+              MLM. My Community = everyone below them, levels 1-10. */}
+          <Field label="My Community" value={n.communityCount ?? '—'} />
           <Field label="Referral code" value={n.referralCode} />
           <Field
             label="Share link"
@@ -258,6 +281,14 @@ function NetworkTab({ node }: { node: QaNodeDetail }) {
           />
         </dl>
       </Card>
+
+      {/* #304: the expandable referral tree (names, city/state, counts per leg). */}
+      <div className="md:col-span-2">
+        <NetworkTreeView
+          fetchUrl={`/api/dashboard/network/tree?userId=${encodeURIComponent(String(node.userId))}&depth=10`}
+          nodeLabel="person"
+        />
+      </div>
 
       <Card title="Access summary">
         <p className="flex items-center gap-2 text-sm text-surface-600">

@@ -17,8 +17,11 @@ export async function GET(request: NextRequest) {
   ])
   if ('error' in access) return access.error
 
-  const accountId = request.nextUrl.searchParams.get('accountId')
-  if (!accountId || !/^\d+$/.test(accountId.trim())) {
+  const accountId = request.nextUrl.searchParams.get('accountId') || ''
+  // #304: a person's tree for the CRM person page (backend: sysadmin only).
+  const userId = request.nextUrl.searchParams.get('userId')
+  const hasUser = !!userId && /^\d+$/.test(userId.trim())
+  if (!hasUser && (!accountId || !/^\d+$/.test(accountId.trim()))) {
     return NextResponse.json({ error: 'A numeric accountId is required.' }, { status: 400 })
   }
 
@@ -34,7 +37,7 @@ export async function GET(request: NextRequest) {
     const tree = await fetchQaNetworkTree(accountId.trim(), depth, {
       startDate: window.startDate,
       endDate: window.endDate,
-    })
+    }, hasUser ? userId!.trim() : null)
     const enrichedTree = enrichQaNetworkTreeWithSpend(tree, filter)
     return NextResponse.json(enrichedTree)
   } catch (error) {
