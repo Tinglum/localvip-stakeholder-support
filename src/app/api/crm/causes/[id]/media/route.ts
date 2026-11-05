@@ -89,7 +89,7 @@ export async function POST(
         || (row.CoverPhotoUrl as string | undefined)
         || null
       // Landing pages and PDFs need a public URL; the authenticated image proxy
-      // cannot be used by visitors on my.localvip.com.
+      // cannot be used by visitors on my.localvip.app.
       const fileUrl = stored && !/^https?:\/\//i.test(stored)
         ? new URL(stored.startsWith('/uploads/') ? stored : `/uploads/${mediaType === 'logo' ? 'logos' : 'covers'}/${encodeURIComponent(stored)}`, QA_AUTH_CONFIG.baseUrl).toString()
         : stored

@@ -5,10 +5,10 @@ import { buildPortalBusinessSelection, readRequestedBusinessAccountId } from '@/
 
 export const dynamic = 'force-dynamic'
 
-const WEBAPP_URL = (process.env.NEXT_PUBLIC_WEBAPP_URL || 'https://my.localvip.com').replace(/\/+$/, '')
+const WEBAPP_URL = (process.env.NEXT_PUBLIC_WEBAPP_URL || 'https://my.localvip.app').replace(/\/+$/, '')
 
 // Admin: open the webapp as a customer, business owner, or cause owner. Mints a
-// genuine, short-lived QA token (SysAdmin-gated on the backend) and returns a my.localvip.com
+// genuine, short-lived QA token (SysAdmin-gated on the backend) and returns a my.localvip.app
 // handoff URL. The token rides in the URL FRAGMENT so it never hits a server log
 // or Referer header; the webapp verifies it (JWKS) before establishing a session.
 export async function POST(request: NextRequest) {

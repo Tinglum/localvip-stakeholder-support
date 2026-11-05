@@ -191,7 +191,7 @@ export default function CauseLandingPageEditor() {
   // Missing photos block the FIRST publication only; after that they warn.
   const missing = landingPublishBlockers(config, record)
   const photoWarnings = landingPhotoWarnings(config)
-  const baseUrl = `${process.env.NEXT_PUBLIC_WEBAPP_URL || 'https://my.localvip.com'}/landing/${config.slug}`
+  const baseUrl = `${process.env.NEXT_PUBLIC_WEBAPP_URL || 'https://my.localvip.app'}/landing/${config.slug}`
   const live = record?.status === 'published' || record?.status === 'published_with_changes'
   const outOfDate = isLandingOutOfDate(record)
 
@@ -236,7 +236,7 @@ export default function CauseLandingPageEditor() {
           <div className="md:col-span-2"><Field label="What this campaign supports" hint="Shown on the landing page and flyers."><Input value={config.mission || ''} onChange={(e) => update({ mission: e.target.value })} placeholder="Field trips, classroom supplies, and student programs" /></Field></div>
           <div className="md:col-span-2"><Field label="School district or parent organization" hint="Optional. Identify the organization accurately on school materials."><Input value={config.parentOrganization || ''} onChange={(e) => update({ parentOrganization: e.target.value })} placeholder="Olathe Public Schools" /></Field></div>
           <Field label="City or community"><Input value={config.locality} onChange={(e) => update({ locality: e.target.value })} /></Field>
-          <Field label="Page address" hint={`my.localvip.com/landing/${config.slug}`}><Input value={config.slug} onChange={(e) => update({ slug: slugify(e.target.value), routeBase: `/landing/${slugify(e.target.value)}` })} /></Field>
+          <Field label="Page address" hint={`my.localvip.app/landing/${config.slug}`}><Input value={config.slug} onChange={(e) => update({ slug: slugify(e.target.value), routeBase: `/landing/${slugify(e.target.value)}` })} /></Field>
           <Field label="Setup call link" hint="Optional"><Input type="url" value={config.scheduleCallUrl} onChange={(e) => update({ scheduleCallUrl: e.target.value })} placeholder="https://..." /></Field>
         </CardContent></Card>
 

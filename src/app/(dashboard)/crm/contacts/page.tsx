@@ -153,7 +153,7 @@ export default function CustomersPage() {
 
   const [openingId, setOpeningId] = React.useState<number | string | null>(null)
 
-  // "Open in app": mint a token for the customer and open my.localvip.com already
+  // "Open in app": mint a token for the customer and open my.localvip.app already
   // signed in as them (the mobile-app experience).
   const handleOpenInApp = async (node: QaNodeListItem) => {
     setOpeningId(node.userId)
@@ -380,7 +380,7 @@ export default function CustomersPage() {
                           variant="outline"
                           onClick={() => void handleOpenInApp(node)}
                           disabled={openingId === node.userId}
-                          title={`Open my.localvip.com signed in as this ${meta.verb}`}
+                          title={`Open my.localvip.app signed in as this ${meta.verb}`}
                         >
                           <ExternalLink className="h-3.5 w-3.5" />
                           {openingId === node.userId ? 'Opening…' : 'Log in to webapp'}

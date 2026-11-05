@@ -9,7 +9,7 @@ import {
 
 /**
  * Cause sign-ups awaiting review, from the public form at
- * my.localvip.com/home/causes.
+ * my.localvip.app/home/causes.
  *
  * Admin only, matching the backend: CauseLeadController is
  * [AuthorizeBearer(Roles = SysAdmin)] on every endpoint except the anonymous

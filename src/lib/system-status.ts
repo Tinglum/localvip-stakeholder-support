@@ -13,7 +13,7 @@ import * as React from 'react'
 export interface SystemStatus {
   workInProgress: boolean
   /**
-   * Platform switch for the featured-businesses carousel on my.localvip.com.
+   * Platform switch for the featured-businesses carousel on my.localvip.app.
    * Defaults to true everywhere — a missing field or an unreachable backend
    * must read as "carousel on", never as "carousel hidden".
    */

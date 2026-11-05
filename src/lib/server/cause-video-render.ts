@@ -12,7 +12,7 @@
  * The 60-second film is 4.85x the 15-second cut, and 196s is already most of the
  * old 240s request timeout - on an idle machine, with a warm bundle (a cold one
  * adds ~12s) and nothing else running. In production the same box serves
- * dashboard.localvip.com and my.localvip.com, so the real number is higher and
+ * dashboard.localvip.app and my.localvip.app, so the real number is higher and
  * variable. The route that drives all of this is capped at `maxDuration = 300`
  * and spends a chunk of that budget rendering three PDF flyers before the video
  * is even requested.

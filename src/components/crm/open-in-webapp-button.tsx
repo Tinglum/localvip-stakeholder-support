@@ -43,7 +43,7 @@ export function OpenInWebappButton({
 
   async function handleClick() {
     const confirmed = window.confirm(
-      `Open my.localvip.com as ${userName || `this ${stakeholderType.toLowerCase()}`}?`,
+      `Open my.localvip.app as ${userName || `this ${stakeholderType.toLowerCase()}`}?`,
     )
     if (!confirmed) return
 

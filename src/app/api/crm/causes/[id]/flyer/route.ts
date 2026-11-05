@@ -150,7 +150,7 @@ export async function POST(request: Request, { params }: { params: { id: string 
     if (output === 'save') return NextResponse.json({ overrides, saveError }, { status: saveError ? 502 : 200, headers: { 'cache-control': 'no-store' } })
     const palette = body.mode === 'manual' ? { background: body.palette.background, highlight: body.palette.highlight, accent: body.palette.accent } : undefined
     const input = { name: cause.name, locality: [cause.city, cause.state].filter(Boolean).join(', '), logoUrl, coverUrl,
-      joinUrl: `https://my.localvip.com/go/campaign/${encodeURIComponent(draft.slug)}/${body.audience}?ref=${encodeURIComponent(cause.referralCode)}`,
+      joinUrl: `https://my.localvip.app/go/campaign/${encodeURIComponent(draft.slug)}/${body.audience}?ref=${encodeURIComponent(cause.referralCode)}`,
       audience: body.audience as FlyerAudience, design: body.design, category: cause.category, palette, colors: body.mode === 'logo' ? { gold: body.palette.accent } : undefined, overrides,
       ...(isGivebackDesign(body.design) ? { parentOrganization: givebackDetails(source).parentOrganization, owner: givebackDetails(source).owner, qr: body.qr === true } : {}) }
     if (output === 'svg') {

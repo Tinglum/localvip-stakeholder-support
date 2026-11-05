@@ -1554,7 +1554,7 @@ export default function CauseDetailPage() {
                     Generate 12 flyers
                   </Button>
                   <Button variant="outline" onClick={() => void handleLaunchMaterials()} disabled={launchBusy}>Generate landing page and videos</Button>
-                  {launchStatus?.landingSlug && launchStatus.landingPages.startsWith('published') && <a href={`https://my.localvip.com/landing/${launchStatus.landingSlug}`} target="_blank" rel="noopener noreferrer"><Button variant="outline" type="button">Open landing page</Button></a>}
+                  {launchStatus?.landingSlug && launchStatus.landingPages.startsWith('published') && <a href={`https://my.localvip.app/landing/${launchStatus.landingSlug}`} target="_blank" rel="noopener noreferrer"><Button variant="outline" type="button">Open landing page</Button></a>}
                   {launchStatus?.videoUrl && <a href={launchStatus.videoUrl} target="_blank" rel="noopener noreferrer"><Button variant="outline" type="button">Open 60-second film</Button></a>}
                   {launchStatus?.shortVideoUrl && <a href={launchStatus.shortVideoUrl} target="_blank" rel="noopener noreferrer"><Button variant="outline" type="button">Open 15-second cut</Button></a>}
                 </div>

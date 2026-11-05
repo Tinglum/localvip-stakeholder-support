@@ -74,7 +74,7 @@ export function FeaturedCarouselToggle({
               </p>
               <p className="mt-1 text-xs leading-relaxed text-surface-500">
                 Turning it off hides the featured businesses carousel on
-                my.localvip.com immediately; the deals list is unaffected.
+                my.localvip.app immediately; the deals list is unaffected.
               </p>
             </div>
 

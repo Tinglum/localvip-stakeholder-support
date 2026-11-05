@@ -49,7 +49,7 @@ export function getMaterialEngineBaseUrl() {
 }
 
 export function getConsumerWebappBaseUrl() {
-  return (process.env.NEXT_PUBLIC_WEBAPP_URL || 'https://my.localvip.com').replace(/\/+$/, '')
+  return (process.env.NEXT_PUBLIC_WEBAPP_URL || 'https://my.localvip.app').replace(/\/+$/, '')
 }
 
 export function buildConsumerReferralUrl(

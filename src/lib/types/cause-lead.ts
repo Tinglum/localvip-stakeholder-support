@@ -1,5 +1,5 @@
 /**
- * A cause that submitted the public sign-up form at my.localvip.com/home/causes.
+ * A cause that submitted the public sign-up form at my.localvip.app/home/causes.
  *
  * Mirrors the backend's CauseLead projection (CauseLeadController.GetLeads).
  * A lead is NOT a cause: it lives in its own table so that an anonymous public

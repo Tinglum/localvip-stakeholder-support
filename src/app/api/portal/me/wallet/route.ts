@@ -49,7 +49,7 @@ export async function GET() {
   // (available + still-pending cashback), with the available slice and the
   // pending release shown underneath. Same source endpoint, same math — the
   // portal was previously dropping the pending portion, so its totals read
-  // lower than my.localvip.com. (#119, #145)
+  // lower than my.localvip.app. (#119, #145)
   const totalBalance = pickNumber(available, ['currentAmount']) ?? availableBase
   const pendingCashback = pickNumber(available, ['pendingCashbackAmount'])
   const pendingBankVerification = pickNumber(available, ['pendingBankVerificationAmount'])

@@ -282,7 +282,7 @@ async function generateCauseLaunchMaterialsInner(cause: LaunchCause, request: ty
           })
           if (alreadySaved) { customGenerated += 1; continue }
           try {
-            const joinUrl = `https://my.localvip.com/go/campaign/${encodeURIComponent(campaignSlug)}/${audience}?ref=${encodeURIComponent(cause.referralCode)}`
+            const joinUrl = `https://my.localvip.app/go/campaign/${encodeURIComponent(campaignSlug)}/${audience}?ref=${encodeURIComponent(cause.referralCode)}`
             const bytes = await renderCauseCampaignFlyer({ name: cause.name,
               locality: [cause.city, cause.state].filter(Boolean).join(', ') || 'Your community',
               logoUrl, coverUrl: designCover, joinUrl, audience, design, category: cause.category, mission: flyerMission, parentOrganization, colors: flyerColors, overrides })
@@ -318,7 +318,7 @@ async function generateCauseLaunchMaterialsInner(cause: LaunchCause, request: ty
   if (onlyFlyers) return { causeId: cause.id, steps }
 
   const videoJoinUrl = cause.referralCode
-    ? `https://my.localvip.com/go/campaign/${encodeURIComponent(campaignSlug)}/families?ref=${encodeURIComponent(cause.referralCode)}`
+    ? `https://my.localvip.app/go/campaign/${encodeURIComponent(campaignSlug)}/families?ref=${encodeURIComponent(cause.referralCode)}`
     : ''
   const videoProps: CauseVideoProps = {
     accountId: cause.id, causeName: cause.name,

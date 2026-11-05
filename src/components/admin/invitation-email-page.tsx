@@ -11,7 +11,7 @@ import type { CrmCauseDetailResponse, CrmCauseListItem, CrmCausesResponse } from
 const inputClass = 'w-full rounded-lg border border-surface-300 bg-white px-3 py-2 text-sm text-surface-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100'
 const labelClass = 'block text-xs font-semibold uppercase tracking-wide text-surface-600 mb-1.5'
 const qaAssetBase = (process.env.NEXT_PUBLIC_QA_AUTH_BASE_URL || 'https://qa.localvip.com').replace(/\/+$/, '')
-const invitationAssetBase = (process.env.NEXT_PUBLIC_DASHBOARD_URL || 'https://dashboard.localvip.com').replace(/\/+$/, '')
+const invitationAssetBase = (process.env.NEXT_PUBLIC_DASHBOARD_URL || 'https://dashboard.localvip.app').replace(/\/+$/, '')
 
 function publicAssetUrl(value: string | null | undefined, folder: 'logos' | 'covers') {
   const trimmed = value?.trim() || ''

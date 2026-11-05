@@ -76,7 +76,7 @@ const HISTORY_KEY = 'nav_history'
 const MAX_HISTORY = 50
 const IS_QA = process.env.NEXT_PUBLIC_DEPLOY_ENV === 'qa'
 const OTHER_DASHBOARD_URL = IS_QA
-  ? 'https://dashboard.localvip.com'
+  ? 'https://dashboard.localvip.app'
   : 'https://dashboard-qa.5.252.52.243.sslip.io'
 
 function pathnameToLabel(pathname: string): string {

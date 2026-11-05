@@ -25,7 +25,7 @@ const SCALE = 240 / PAGE_WIDTH
 // (the same navy and gold as DEFAULT_LANDING_PALETTE). It is rendered live
 // from the templates, so the cards can never drift from the real styles the
 // way the old fixed screenshots (another school's pink branding) did.
-const EXAMPLE_CAMPAIGN_URL = `${(process.env.NEXT_PUBLIC_WEBAPP_URL || 'https://my.localvip.com').replace(/\/+$/, '')}/landing/OlatheWest`
+const EXAMPLE_CAMPAIGN_URL = `${(process.env.NEXT_PUBLIC_WEBAPP_URL || 'https://my.localvip.app').replace(/\/+$/, '')}/landing/OlatheWest`
 
 /**
  * One style card's thumbnail: the real page in that style, via the webapp's

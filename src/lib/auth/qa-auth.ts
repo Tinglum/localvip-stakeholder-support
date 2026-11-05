@@ -519,7 +519,7 @@ export function isWebappOnlyStaff(roles: string[]): boolean {
 }
 
 export const WEBAPP_ONLY_STAFF_MESSAGE =
-  'Your employee access is for the LocalVIP app. Sign in at my.localvip.com to see transactions.'
+  'Your employee access is for the LocalVIP app. Sign in at my.localvip.app to see transactions.'
 
 function mapQaRole(claims: QaAuthClaims): { role: UserRole; roleSubtype?: UserRoleSubtype } {
   const normalizedRoles = claims.roles
@@ -888,7 +888,7 @@ export function getQaPostLogoutRedirectUri(origin?: string) {
   // IdentityServer only honours a post_logout_redirect_uri that is REGISTERED on
   // the client, and silently ignores anything else -- leaving the user stranded on
   // QA's logged-out page instead of returning here. The backend registers
-  // "https://dashboard.localvip.com/login" but not the bare origin
+  // "https://dashboard.localvip.app/login" but not the bare origin
   // (App/Config/AppConfig.cs, DashboardPostLogoutRedirectUris), so sending the root
   // meant logout always dead-ended on QA.
   //
