@@ -58,6 +58,10 @@ export async function PUT(
     if (typeof body.name === 'string' && body.name.trim()) profilePayload.name = body.name.trim()
     if (body.phone === null || typeof body.phone === 'string') profilePayload.ownerPhone = body.phone ?? ''
     if (body.address === null || typeof body.address === 'string') profilePayload.address1 = body.address
+    // #315/#316: the full address (the backend re-geocodes it on change).
+    if (typeof body.address2 === 'string') profilePayload.address2 = body.address2.trim()
+    if (typeof body.zip_code === 'string') profilePayload.zipCode = body.zip_code.trim()
+    if (typeof body.country === 'string' && body.country.trim()) profilePayload.country = body.country.trim()
     if (body.email === null || typeof body.email === 'string') profilePayload.ownerEmail = body.email ?? ''
 
     // The Website box on the setup dialog was collected, sent, and dropped here:

@@ -22,6 +22,7 @@ import { Badge } from '@/components/ui/badge'
 import { EmptyState } from '@/components/ui/empty-state'
 import { DealManager } from '@/components/crm/deal-manager'
 import { BusinessEmployeesPanel } from '@/components/business/business-employees-panel'
+import { EditAddressButton } from '@/components/crm/edit-address-dialog'
 import { ActionSection, InfoSection, SurfaceLegend } from '@/components/business/business-surfaces'
 import {
   BrandingFields,
@@ -133,6 +134,37 @@ export function BusinessProfilePage() {
         complete={isStepComplete('profile')}
       >
         <ProfileFields editor={editor} />
+      </ActionSection>
+
+      {/* #315: owners can see and change their address (re-geocoded on save). */}
+      <ActionSection
+        id="address"
+        title="Address"
+        description="Where customers find you. It also decides where you show on the map and how far away you appear in the app."
+      >
+        {(() => {
+          const b = business as unknown as Record<string, string | null | undefined>
+          const line = b.full_address || [b.address1 || b.address, b.address2, b.city_name, [b.state, b.zip_code].filter(Boolean).join(' ')].filter(Boolean).join(', ')
+          return (
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-surface-800">{line || 'No address on file yet.'}</p>
+              <EditAddressButton
+                kind="business"
+                qaAccountId={editor.qaBusinessId ?? business.id}
+                initial={{
+                  address1: b.address1 || b.address || '',
+                  address2: b.address2 || '',
+                  city: b.city_name || '',
+                  state: b.state || '',
+                  zipCode: b.zip_code || '',
+                }}
+                onSaved={() => editor.refetchBusinesses({ silent: true })}
+                label={line ? 'Change address' : 'Add address'}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-surface-300 px-3 py-1.5 text-sm font-medium text-surface-700 hover:bg-surface-50"
+              />
+            </div>
+          )
+        })()}
       </ActionSection>
 
       <ActionSection

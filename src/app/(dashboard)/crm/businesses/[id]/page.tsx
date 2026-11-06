@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/dialog'
 import { ProgressSteps } from '@/components/ui/progress-steps'
 import { BusinessExecutionOverview } from '@/components/crm/business-execution-overview'
+import { EditAddressButton } from '@/components/crm/edit-address-dialog'
 import { RealLogInAsButton } from '@/components/crm/real-log-in-as-button'
 import { OpenInWebappButton } from '@/components/crm/open-in-webapp-button'
 import { BusinessEmployeesPanel } from '@/components/business/business-employees-panel'
@@ -699,6 +700,21 @@ export default function BusinessDetailPage() {
               </Link>
             )}
             <p className="text-xs text-surface-400">{biz.full_address || biz.address || 'No address on file'}</p>
+            {/* #316: sysadmins edit the address here (re-geocoded on save). */}
+            {canEditCrm && (
+              <EditAddressButton
+                kind="business"
+                qaAccountId={qaLinkedBusinessId}
+                initial={{
+                  address1: biz.address1 || biz.address || '',
+                  address2: biz.address2 || '',
+                  city: biz.city_name || city?.name || '',
+                  state: biz.state || city?.state || '',
+                  zipCode: biz.zip_code || '',
+                }}
+                onSaved={refetchBusinessDetail}
+              />
+            )}
           </CardContent>
         </Card>
         <Card className="transition-colors hover:border-brand-200">

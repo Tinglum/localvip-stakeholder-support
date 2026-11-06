@@ -1,5 +1,6 @@
 'use client'
 
+import { EditAddressButton } from '@/components/crm/edit-address-dialog'
 import * as React from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -359,9 +360,31 @@ export function CauseSetupPage() {
                 })()} />
             )}
             {activeKey === 'contact' && (
-              <ContactStep key={`c-${text(detail, 'updatedDate')}`} busy={busy} email={signals.email}
-                initial={{ city: signals.city, state: text(detail, 'state'), phone: signals.phone, website: text(detail, 'website') }}
-                onSave={(patch) => void run(() => putProfile(patch), 'Location and contact saved.', 'contact')} />
+              <>
+                {/* #315: the full street address (re-geocoded on save). */}
+                <div className="mb-5 flex flex-col gap-2 rounded-xl border border-surface-200 bg-surface-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-surface-500">Street address</p>
+                    <p className="text-sm text-surface-800">
+                      {[text(detail, 'address1'), text(detail, 'address2'), text(detail, 'city'), [text(detail, 'state'), text(detail, 'zipCode')].filter(Boolean).join(' ')].filter(Boolean).join(', ') || 'No street address yet.'}
+                    </p>
+                  </div>
+                  <EditAddressButton
+                    kind="cause"
+                    qaAccountId={causeId}
+                    initial={{
+                      address1: text(detail, 'address1'), address2: text(detail, 'address2'), city: text(detail, 'city'),
+                      state: text(detail, 'state'), zipCode: text(detail, 'zipCode'), country: text(detail, 'country') || 'US',
+                    }}
+                    onSaved={() => void loadDetail()}
+                    label={text(detail, 'address1') ? 'Change address' : 'Add address'}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-surface-300 bg-white px-3 py-1.5 text-sm font-medium text-surface-700 hover:bg-surface-50"
+                  />
+                </div>
+                <ContactStep key={`c-${text(detail, 'updatedDate')}`} busy={busy} email={signals.email}
+                  initial={{ city: signals.city, state: text(detail, 'state'), phone: signals.phone, website: text(detail, 'website') }}
+                  onSave={(patch) => void run(() => putProfile(patch), 'Location and contact saved.', 'contact')} />
+              </>
             )}
             {activeKey === 'golive' && (
               <GoLiveStep name={name} signals={signals} busy={busy} onOpenStep={openStep}

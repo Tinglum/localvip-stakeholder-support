@@ -162,6 +162,7 @@ export interface BusinessEditor {
     metadataOverrides?: Record<string, unknown>
   }) => Promise<boolean>
   refetchDeals: (options?: { silent?: boolean }) => void
+  refetchBusinesses: (options?: { silent?: boolean }) => void
 
   name: string
   setName: (value: string) => void
@@ -779,6 +780,7 @@ export function useBusinessEditor(): BusinessEditor {
     saveError,
     persistChanges,
     refetchDeals,
+    refetchBusinesses,
 
     name,
     setName,

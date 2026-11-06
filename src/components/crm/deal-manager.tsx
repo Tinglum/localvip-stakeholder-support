@@ -16,7 +16,8 @@ const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 // contribution that still pays a card customer anything (20 - 12 fixed fee - 3
 // card reserve = 5pp); the old 12 left them with exactly nothing, which is what
 // made live deals advertise "0% Back".
-const MIN_TOTAL_CONTRIBUTION = 20
+// #312: 15 = 0% card / 3% ACH cashback to the customer at the floor.
+const MIN_TOTAL_CONTRIBUTION = 15
 const MAX_TOTAL_CONTRIBUTION = 35
 const STANDARD_TOTAL_CONTRIBUTION = 20
 const FIXED_SUCCESS_ALLOCATION = 12

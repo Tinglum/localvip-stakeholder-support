@@ -51,6 +51,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { EditAddressButton } from '@/components/crm/edit-address-dialog'
 import { RealLogInAsButton } from '@/components/crm/real-log-in-as-button'
 import { OpenInWebappButton } from '@/components/crm/open-in-webapp-button'
 import {
@@ -897,6 +898,24 @@ export default function CauseDetailPage() {
               <Pencil className="h-3 w-3 text-surface-300 group-hover:text-brand-500 transition-colors" />
             </div>
             <p className="mt-1 text-sm font-semibold text-surface-900 truncate">{locationLabel}</p>
+            {/* #315/#316: edit the street address (re-geocoded on save). */}
+            {causeResponse?.qaCause && (
+              <span className="mt-1 block" onClick={(e) => e.stopPropagation()}>
+                <EditAddressButton
+                  kind="cause"
+                  qaAccountId={qaLinkedCauseId}
+                  initial={{
+                    address1: causeResponse.qaCause.address1 || '',
+                    address2: causeResponse.qaCause.address2 || '',
+                    city: causeResponse.qaCause.city || '',
+                    state: causeResponse.qaCause.state || '',
+                    zipCode: causeResponse.qaCause.zipCode || '',
+                    country: causeResponse.qaCause.country || 'US',
+                  }}
+                  onSaved={refetchCause}
+                />
+              </span>
+            )}
           </CardContent>
         </Card>
         <Card className="group cursor-pointer hover:shadow-card-hover transition-shadow" onClick={() => setLifecycleModal('activation_decision')}>
