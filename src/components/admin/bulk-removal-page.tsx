@@ -152,7 +152,11 @@ export function BulkRemovalPage() {
       const data = await post<{ items: Row[]; totalCount: number; loginTrackingSince: string }>('search', {
         filter: toBody(filter), page, pageSize: PAGE_SIZE,
       })
-      setRows(data.items || [])
+      const items = data.items || []
+      setRows(items)
+      // Drop ticks for rows that left the list (deleted/restored).
+      const keys = new Set(items.map(rowKey))
+      setSelected((prev) => new Set(Array.from(prev).filter((k) => keys.has(k))))
       setTotal(data.totalCount || 0)
       setTrackingSince(data.loginTrackingSince || null)
     } catch (err) {
