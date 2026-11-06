@@ -149,7 +149,19 @@ async function fetchUserById(userId: number): Promise<QaUserLookup | null> {
   return null
 }
 
-export async function POST(request: NextRequest) {
+export async function POST() {
+  // Retired 2026-11-06: the read-only overlay kept the admin's own token, so the
+  // "my" pages (network, wallet, transactions) showed the admin's data. Admins
+  // use POST /api/dashboard/real-login-as for a genuine session instead.
+  return NextResponse.json(
+    { error: 'View as was replaced by Real log in as.' },
+    { status: 410 },
+  )
+}
+
+/** The overlay start flow, kept for reference; no longer routed. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+async function legacyViewAsPost(request: NextRequest) {
   // Gate the impersonation route itself: only an admin/operator may start a
   // "View As" overlay. This must run BEFORE any cookie is set, independent of
   // any downstream check.

@@ -51,7 +51,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { LogInAsButton } from '@/components/crm/log-in-as-button'
 import { RealLogInAsButton } from '@/components/crm/real-log-in-as-button'
 import { OpenInWebappButton } from '@/components/crm/open-in-webapp-button'
 import {
@@ -854,17 +853,6 @@ export default function CauseDetailPage() {
             <Button variant="outline" size="sm" onClick={() => setActiveTab('tasks')}>
               <Plus className="h-3.5 w-3.5" /> Add Task
             </Button>
-            <LogInAsButton
-              // Use the QA owner first. The CRM owner can be a Supabase UUID,
-              // which cannot start a QA cause session and made this action
-              // disappear or open the wrong account.
-              userId={causeResponse?.qaCause?.ownerUserId
-                ? String(causeResponse.qaCause.ownerUserId)
-                : owner?.id || null}
-              userName={owner?.full_name || causeResponse?.qaCause?.ownerName || cause.name}
-              stakeholderType={isSchool ? 'School' : 'Cause'}
-              causeAccountId={causeResponse?.qaCauseId || causeResponse?.qaCause?.id || null}
-            />
             <RealLogInAsButton
               userId={causeResponse?.qaCause?.ownerUserId || null}
               userName={owner?.full_name || cause.name}

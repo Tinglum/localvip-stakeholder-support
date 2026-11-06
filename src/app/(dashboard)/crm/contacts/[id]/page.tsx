@@ -86,16 +86,18 @@ export default function CustomerDetailPage() {
         </div>
         <button
           onClick={async () => {
-            await fetch('/api/admin/view-as', {
+            if (!window.confirm(`Sign in as ${node.name || 'this user'}? You will need to sign in again to return to admin.`)) return
+            const res = await fetch('/api/dashboard/real-login-as', {
               method: 'POST',
               headers: { 'content-type': 'application/json' },
-              body: JSON.stringify({ userId: node.userId }),
+              body: JSON.stringify({ targetUserId: node.userId }),
             })
-            router.push('/')
+            if (res.ok) window.location.href = '/dashboard'
+            else window.alert('Could not sign in as this user.')
           }}
           className="inline-flex items-center gap-1.5 rounded-lg border border-surface-200 px-3 py-1.5 text-sm text-surface-700 hover:bg-surface-50"
         >
-          <ExternalLink className="h-4 w-4" /> View as
+          <ExternalLink className="h-4 w-4" /> Real log in as
         </button>
         {/* #303: two-step delete (soft: login disabled / account archived). */}
         <button

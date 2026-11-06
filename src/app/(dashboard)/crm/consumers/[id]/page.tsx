@@ -278,18 +278,17 @@ export default function ConsumerDetailPage() {
             variant="outline"
             size="sm"
             onClick={async () => {
-              const res = await fetch('/api/admin/view-as', {
+              if (!window.confirm(`Sign in as ${fullName}? You will need to sign in again to return to admin.`)) return
+              const res = await fetch('/api/dashboard/real-login-as', {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
-                body: JSON.stringify({ userId: c.id }),
+                body: JSON.stringify({ targetUserId: c.id }),
               })
-              if (res.ok) {
-                router.refresh()
-                router.push('/dashboard')
-              }
+              if (res.ok) window.location.href = '/dashboard'
+              else window.alert('Could not sign in as this user.')
             }}
           >
-            View as user
+            Real log in as user
           </Button>
           <OpenInWebappButton
             userId={c.id}

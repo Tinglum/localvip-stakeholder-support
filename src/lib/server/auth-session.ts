@@ -104,8 +104,12 @@ function withTimeout<T>(promise: Promise<T>, timeoutMs = AUTH_IO_TIMEOUT_MS, lab
   })
 }
 
+const RETIRED_VIEW_AS = true
+
 async function getViewAsPayload(cookieStore: ReturnType<typeof cookies>): Promise<ViewAsCookiePayload | null> {
-  const raw = cookieStore.get('lvip_view_as')?.value
+  // The read-only overlay is retired (see /api/admin/view-as): a leftover cookie
+  // must not re-skin an admin session as someone else while using the admin's data.
+  const raw = RETIRED_VIEW_AS ? undefined : cookieStore.get('lvip_view_as')?.value
   if (!raw) return null
   // Verify the HMAC signature before trusting the impersonation payload. A forged
   // or edited cookie fails signature validation and is ignored.

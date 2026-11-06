@@ -140,10 +140,12 @@ export function ViewAsPicker() {
     setActivating(userId)
     setError(null)
     try {
-      const res = await fetch('/api/admin/view-as', {
+      // Always a genuine session as the user (the read-only overlay kept the
+      // admin's token, so "my" pages showed the admin's own data).
+      const res = await fetch('/api/dashboard/real-login-as', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ userId }),
+        body: JSON.stringify({ targetUserId: userId }),
       })
       if (!res.ok) {
         const body = await res.json().catch(() => ({}))

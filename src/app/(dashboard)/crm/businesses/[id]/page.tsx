@@ -23,7 +23,6 @@ import {
 } from '@/components/ui/dialog'
 import { ProgressSteps } from '@/components/ui/progress-steps'
 import { BusinessExecutionOverview } from '@/components/crm/business-execution-overview'
-import { LogInAsButton } from '@/components/crm/log-in-as-button'
 import { RealLogInAsButton } from '@/components/crm/real-log-in-as-button'
 import { OpenInWebappButton } from '@/components/crm/open-in-webapp-button'
 import { BusinessEmployeesPanel } from '@/components/business/business-employees-panel'
@@ -638,12 +637,6 @@ export default function BusinessDetailPage() {
                   the portal resolved the business from the owner alone, so an owner
                   of several businesses always landed in the same one — clicking
                   here on business A could open business B's portal. */}
-              <LogInAsButton
-                userId={biz.owner_user_id || owner?.id || null}
-                userName={owner?.full_name || biz.name}
-                stakeholderType="Business"
-                businessAccountId={qaLinkedBusinessId}
-              />
               {/* Genuine session as the business owner. Requires the numeric QA
                   backend user id (the token-minting path) — owner?.id is a derived
                   UUID, so only the QA owner id is passed. */}

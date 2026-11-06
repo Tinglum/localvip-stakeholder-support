@@ -190,34 +190,6 @@ export default function CustomersPage() {
     }
   }
 
-  const handleLoginAs = async () => {
-    if (!loginTarget) return
-    setLoggingIn(true)
-    setLoginError(null)
-    try {
-      const res = await fetch('/api/dashboard/login-as', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ targetUserId: loginTarget.userId }),
-      })
-      const json = await res.json().catch(() => ({}))
-      if (!res.ok) {
-        throw new Error((json as { error?: string }).error || 'Login-as failed.')
-      }
-      setLoginTarget(null)
-      // The view-as cookie is now set; refresh server components so the whole
-      // dashboard re-reads the impersonated identity, then land on its home.
-      router.push('/dashboard')
-      router.refresh()
-      // Full page reload to ensure UI completely re-renders with impersonated state
-      setTimeout(() => { window.location.href = '/dashboard' }, 100)
-    } catch (err) {
-      setLoginError(err instanceof Error ? err.message : 'Login-as failed.')
-    } finally {
-      setLoggingIn(false)
-    }
-  }
-
   // "Real log in": swap the admin's own dashboard session for a genuine session
   // as the target (vs the read-only view-as overlay). A backup of the admin
   // session is kept so "Return to admin" can restore it.
@@ -489,8 +461,8 @@ export default function CustomersPage() {
             <DialogDescription>
               Choose how to sign in as{' '}
               <span className="font-medium text-surface-900">{loginTarget?.name || loginTarget?.email}</span>:
-              a read-only <strong>view-as overlay</strong> (a banner lets you return to admin anytime),
-              or a <strong>real log in</strong> that swaps your dashboard session for a genuine one.
+              this swaps your dashboard session for a genuine one as them, so every page shows their own data.
+              To return, sign out and sign in again as admin.
             </DialogDescription>
           </DialogHeader>
           {loginError && (
@@ -498,10 +470,6 @@ export default function CustomersPage() {
           )}
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setLoginTarget(null)} disabled={loggingIn}>Cancel</Button>
-            <Button variant="outline" onClick={() => void handleLoginAs()} disabled={loggingIn}>
-              {loggingIn ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />}
-              View-as overlay
-            </Button>
             <Button onClick={() => void handleRealLogin()} disabled={loggingIn}>
               {loggingIn ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />}
               Real log in

@@ -50,7 +50,19 @@ function mapAccountTypeToRole(accountType: unknown): UserRole {
   }
 }
 
-export async function POST(request: NextRequest) {
+export async function POST() {
+  // Retired 2026-11-06: the read-only overlay kept the admin's own token, so the
+  // "my" pages (network, wallet, transactions) showed the admin's data. Admins
+  // use POST /api/dashboard/real-login-as for a genuine session instead.
+  return NextResponse.json(
+    { error: 'View as was replaced by Real log in as.' },
+    { status: 410 },
+  )
+}
+
+/** The overlay start flow, kept for reference; no longer routed. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+async function legacyLoginAsPost(request: NextRequest) {
   const access = await requireQaRouteAccess(['admin'])
   if ('error' in access) return access.error
 
