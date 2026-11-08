@@ -287,6 +287,7 @@ function NetworkTab({ node }: { node: QaNodeDetail }) {
       {/* #304: the expandable referral tree (names, city/state, counts per leg). */}
       <div className="md:col-span-2">
         <NetworkTreeView
+          personHref={(id) => `/crm/contacts/${id}`}
           fetchUrl={`/api/dashboard/network/tree?userId=${encodeURIComponent(String(node.userId))}&depth=10`}
           nodeLabel="person"
         />

@@ -42,6 +42,7 @@ const TYPE_META: Record<string, { label: string; verb: string; icon: React.React
   customer: { label: 'Customer', verb: 'Customer', icon: <UserCircle2 className="h-4 w-4" />, variant: 'default' },
   business: { label: 'Business', verb: 'Business', icon: <Store className="h-4 w-4" />, variant: 'info' },
   cause: { label: 'Cause', verb: 'Cause', icon: <Heart className="h-4 w-4" />, variant: 'success' },
+  system: { label: 'System', verb: 'Account', icon: <UserCircle2 className="h-4 w-4" />, variant: 'default' },
 }
 
 function typeMeta(type: string) {
@@ -271,6 +272,7 @@ export default function CustomersPage() {
             ['business', 'Business owners'],
             ['cause', 'Cause owners'],
             ['all', 'Everyone'],
+            ['system', 'System accounts'],
           ] as Array<[QaNodeType, string]>).map(([value, label]) => (
             <button
               key={value}

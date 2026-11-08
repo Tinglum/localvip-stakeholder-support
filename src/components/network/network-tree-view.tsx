@@ -128,6 +128,8 @@ function buildLocation(node: NetworkNode): string {
 interface NetworkTreeViewProps {
   accountId?: number | string | null
   fetchUrl?: string
+  /** #323: admin views link each member to their own profile and network. */
+  personHref?: (nodeId: string) => string
   /** Plain-language label for the node type, e.g. "business" or "cause". */
   nodeLabel?: string
   /**
@@ -159,7 +161,7 @@ interface NodeDetailResponse {
   } | null
 }
 
-export function NetworkTreeView({ accountId, fetchUrl, nodeLabel = 'node', buildNodeDetailUrl }: NetworkTreeViewProps) {
+export function NetworkTreeView({ accountId, fetchUrl, nodeLabel = 'node', buildNodeDetailUrl, personHref }: NetworkTreeViewProps) {
   const [data, setData] = React.useState<NetworkResponse | null>(null)
   const [loading, setLoading] = React.useState(true)
   const [error, setError] = React.useState<string | null>(null)
@@ -508,7 +510,7 @@ export function NetworkTreeView({ accountId, fetchUrl, nodeLabel = 'node', build
                             showLevel
                             open={openNodeId === `search-${node.id}`}
                             onToggle={toggleNode}
-                            buildNodeDetailUrl={buildNodeDetailUrl}
+                            buildNodeDetailUrl={buildNodeDetailUrl} personHref={personHref}
                           />
                         ))}
                       </div>
@@ -586,7 +588,7 @@ export function NetworkTreeView({ accountId, fetchUrl, nodeLabel = 'node', build
                             node={node}
                             open={openNodeId === `level-${group.level}-${node.id}`}
                             onToggle={toggleNode}
-                            buildNodeDetailUrl={buildNodeDetailUrl}
+                            buildNodeDetailUrl={buildNodeDetailUrl} personHref={personHref}
                           />
                         ))}
                       </div>
@@ -638,6 +640,7 @@ function MemberRow({
   open = false,
   onToggle,
   buildNodeDetailUrl,
+  personHref,
 }: {
   node: DecoratedNode
   /** Unique per rendered row — the same person can appear in search and in a level. */
@@ -646,6 +649,7 @@ function MemberRow({
   open?: boolean
   onToggle?: (rowId: string) => void
   buildNodeDetailUrl?: (nodeId: string) => string
+  personHref?: (nodeId: string) => string
 }) {
   const panelId = `network-node-${rowId}`
 
@@ -715,7 +719,7 @@ function MemberRow({
       </button>
       {open ? (
         <div id={panelId} className="border-t border-surface-200 bg-surface-0 px-4 py-3">
-          <MemberDetail node={node} buildNodeDetailUrl={buildNodeDetailUrl} />
+          <MemberDetail node={node} buildNodeDetailUrl={buildNodeDetailUrl} personHref={personHref} />
         </div>
       ) : null}
     </div>
@@ -730,9 +734,11 @@ function MemberRow({
 function MemberDetail({
   node,
   buildNodeDetailUrl,
+  personHref,
 }: {
   node: DecoratedNode
   buildNodeDetailUrl?: (nodeId: string) => string
+  personHref?: (nodeId: string) => string
 }) {
   const nodeId = String(node.id)
   const [detail, setDetail] = React.useState<NodeDetailResponse['detail'] | null>(null)
@@ -776,6 +782,11 @@ function MemberDetail({
 
   return (
     <div className="space-y-3">
+      {personHref ? (
+        <a href={personHref(nodeId)} className="inline-flex text-sm font-semibold text-brand-700 hover:text-brand-800">
+          Open {node.name}&apos;s profile and network &rarr;
+        </a>
+      ) : null}
       <dl className="grid gap-3 sm:grid-cols-2">
         {facts.map((fact) => (
           <div key={fact.label} className="rounded-xl border border-surface-200 bg-surface-50 px-3 py-2">

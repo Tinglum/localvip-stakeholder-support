@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { fetchQaNodes, type QaNodeType } from '@/lib/auth/qa-api'
 import { qaRouteErrorResponse, requireQaRouteAccess } from '@/lib/server/qa-route'
 
-const ALLOWED_TYPES: QaNodeType[] = ['all', 'customer', 'business', 'cause']
+const ALLOWED_TYPES: QaNodeType[] = ['all', 'customer', 'business', 'cause', 'system']
 
 // All nodes (customers + businesses + causes) for the CRM "Customers" view.
 // Admin / field / launch-partner only — this is the operator-facing directory.

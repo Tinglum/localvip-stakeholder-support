@@ -563,7 +563,7 @@ export interface QaNetworkTree {
   projection?: QaNetworkProjection
 }
 
-export type QaNodeType = 'all' | 'customer' | 'business' | 'cause'
+export type QaNodeType = 'all' | 'customer' | 'business' | 'cause' | 'system'
 
 export interface QaNodeListItem {
   accountId: number | string

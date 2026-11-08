@@ -2,6 +2,8 @@
 
 import { normalizeWebsite } from '@/lib/normalize-website'
 import * as React from 'react'
+import { DeleteNodesDialog, type DeletableNode } from '@/components/crm/delete-nodes-dialog'
+import { useAuth } from '@/lib/auth/context'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { AlertTriangle, ArrowRight, CreditCard, MapPin, Plus, Store } from 'lucide-react'
@@ -170,6 +172,14 @@ export default function BusinessesPage() {
     })),
     [businesses],
   )
+
+  const authForDelete = useAuth()
+  const isAdmin = authForDelete.isAdmin
+  const [selected, setSelected] = React.useState<Set<string>>(new Set())
+  const [deleteOpen, setDeleteOpen] = React.useState(false)
+  const selectedNodes: DeletableNode[] = rows
+    .filter(item => selected.has(item.rowId) && item.qaBusinessId)
+    .map(item => ({ userId: 0, accountId: item.qaBusinessId as number, type: 'business', name: item.name }))
 
   const filtered = React.useMemo(() => {
     let result = rows
@@ -476,10 +486,28 @@ export default function BusinessesPage() {
         )}
       />
 
+      {/* #320: same tick boxes and two-step soft delete as CRM Customers. */}
+      {selectedNodes.length > 0 && (
+        <div className="mb-3 flex items-center gap-3 rounded-lg border border-surface-200 bg-surface-50 px-3 py-2 text-sm">
+          <span className="font-medium text-surface-800">{selectedNodes.length} selected</span>
+          <Button size="sm" variant="outline" className="border-danger-200 text-danger-700 hover:bg-danger-50" onClick={() => setDeleteOpen(true)}>
+            Delete selected
+          </Button>
+          <button type="button" className="text-surface-500 hover:text-surface-800" onClick={() => setSelected(new Set())}>Clear</button>
+        </div>
+      )}
+      <DeleteNodesDialog
+        nodes={selectedNodes}
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        onDeleted={() => { setSelected(new Set()); void refetch() }}
+      />
+
       <DataTable
         columns={columns}
         data={filtered}
         keyField="rowId"
+        selection={isAdmin ? { selected, onChange: setSelected } : undefined}
         searchable
         searchPlaceholder="Search by business, owner, email, or location..."
         loading={loading}

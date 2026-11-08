@@ -28,7 +28,7 @@ type Filter = {
   search: string
 }
 type Row = {
-  type: 'customer' | 'business' | 'cause'
+  type: 'customer' | 'business' | 'cause' | 'login'
   accountId: number
   userId: number
   name: string
@@ -50,6 +50,7 @@ const EMPTY: Filter = {
 }
 const TYPES = [
   { v: 'customer', l: 'Customers' }, { v: 'business', l: 'Businesses' }, { v: 'cause', l: 'Causes' },
+  { v: 'login', l: 'Other logins (Executive, Platinum...)' },
 ]
 const SOURCES = [
   { v: 'organic', l: 'Signed up themselves', hint: 'Register / Web Signup / Google' },
@@ -184,8 +185,8 @@ export function BulkRemovalPage() {
   const restoreSelected = async () => {
     setBusy(true)
     try {
-      const userIds = selectedRows.filter((r) => r.type === 'customer').map((r) => r.userId)
-      const accountIds = selectedRows.filter((r) => r.type !== 'customer').map((r) => r.accountId)
+      const userIds = selectedRows.filter((r) => r.type === 'customer' || r.type === 'login').map((r) => r.userId)
+      const accountIds = selectedRows.filter((r) => r.type === 'business' || r.type === 'cause').map((r) => r.accountId)
       const done = await post<{ users: number; accounts: number }>('restore', { userIds, accountIds })
       setNotice(`Restored ${done.users + done.accounts}.`)
       void load()

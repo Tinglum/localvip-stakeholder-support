@@ -31,6 +31,8 @@ export interface DataTableProps<T> {
   activeFilters?: Record<string, string>
   onFilterChange?: (key: string, value: string) => void
   actions?: React.ReactNode
+  /** Adds a tick box per row and a select-all for the filtered rows. */
+  selection?: { selected: Set<string>; onChange: (next: Set<string>) => void }
 }
 
 interface FilterDef {
@@ -54,6 +56,7 @@ export function DataTable<T extends Record<string, any>>({
   activeFilters = {},
   onFilterChange,
   actions,
+  selection,
 }: DataTableProps<T>) {
   const [search, setSearch] = React.useState('')
   const [sortKey, setSortKey] = React.useState<string | null>(null)
@@ -145,6 +148,17 @@ export function DataTable<T extends Record<string, any>>({
         <table className="data-table">
           <thead>
             <tr>
+              {selection && (
+                <th style={{ width: 40 }}>
+                  <input
+                    type="checkbox"
+                    aria-label="Select all"
+                    className="h-4 w-4 accent-brand-600"
+                    checked={filtered.length > 0 && filtered.every(item => selection.selected.has(String(item[keyField])))}
+                    onChange={e => selection.onChange(e.target.checked ? new Set(filtered.map(item => String(item[keyField]))) : new Set())}
+                  />
+                </th>
+              )}
               {columns.map(col => (
                 <th
                   key={col.key}
@@ -167,7 +181,7 @@ export function DataTable<T extends Record<string, any>>({
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={columns.length} className="py-12 text-center text-surface-400">
+                <td colSpan={columns.length + (selection ? 1 : 0)} className="py-12 text-center text-surface-400">
                   <div className="flex items-center justify-center gap-2">
                     <div className="h-4 w-4 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
                     Loading...
@@ -176,7 +190,7 @@ export function DataTable<T extends Record<string, any>>({
               </tr>
             ) : filtered.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="py-12 text-center">
+                <td colSpan={columns.length + (selection ? 1 : 0)} className="py-12 text-center">
                   {emptyState || (
                     <div className="text-surface-400">
                       <p className="text-sm font-medium">No results found</p>
@@ -192,6 +206,21 @@ export function DataTable<T extends Record<string, any>>({
                   onClick={() => onRowClick?.(item)}
                   className={cn(onRowClick && 'cursor-pointer')}
                 >
+                  {selection && (
+                    <td onClick={e => e.stopPropagation()}>
+                      <input
+                        type="checkbox"
+                        aria-label="Select row"
+                        className="h-4 w-4 accent-brand-600"
+                        checked={selection.selected.has(String(item[keyField]))}
+                        onChange={e => {
+                          const next = new Set(selection.selected)
+                          if (e.target.checked) next.add(String(item[keyField])); else next.delete(String(item[keyField]))
+                          selection.onChange(next)
+                        }}
+                      />
+                    </td>
+                  )}
                   {columns.map(col => (
                     <td key={col.key} className={col.className}>
                       {col.render ? col.render(item) : String(item[col.key] ?? '—')}
