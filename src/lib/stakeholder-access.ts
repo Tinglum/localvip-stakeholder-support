@@ -211,6 +211,7 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
       { label: 'Settings', href: '/admin/settings', icon: 'Settings', minLevel: 100 },
       { label: 'Bug Center', href: '/admin/bugs', icon: 'Bug', minLevel: 0 },
       { label: 'Bulk Removal', href: '/admin/bulk-removal', icon: 'Trash2', minLevel: 100 },
+      { label: 'Location Check', href: '/admin/location-check', icon: 'MapPin', minLevel: 100 },
       { label: 'Audit Log', href: '/admin/audit', icon: 'ScrollText', minLevel: 0 },
     ],
   },

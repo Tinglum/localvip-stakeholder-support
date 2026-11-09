@@ -97,7 +97,15 @@ function getSubtypeLabel(subtype: UserRoleSubtype) {
 export default function AdminUsersPage() {
   const router = useRouter()
   const { isAdmin, profile } = useAuth()
-  const { data: users, loading } = useProfiles()
+  // Only the newest 250 logins load, so finding anyone older has to go to the
+  // server rather than filter what is on the page.
+  const [findInput, setFindInput] = React.useState('')
+  const [findTerm, setFindTerm] = React.useState('')
+  React.useEffect(() => {
+    const handle = window.setTimeout(() => setFindTerm(findInput.trim()), 300)
+    return () => window.clearTimeout(handle)
+  }, [findInput])
+  const { data: users, loading } = useProfiles({ search: findTerm })
   const { data: cities, refetch: refetchCities } = useCities()
   const { data: requests, refetch: refetchRequests } = useCityAccessRequests()
   const { update: updateRequest } = useCityAccessRequestUpdate()
@@ -419,12 +427,23 @@ export default function AdminUsersPage() {
         </CardContent>
       </Card>
 
+      <div className="mb-3 space-y-1">
+        <Input
+          value={findInput}
+          onChange={(event) => setFindInput(event.target.value)}
+          placeholder="Find any login by name or email..."
+          className="max-w-md"
+        />
+        <p className="text-xs text-surface-500">
+          {findTerm ? `Showing logins matching "${findTerm}".` : 'Showing the 250 newest logins. Search above to find anyone else.'}
+        </p>
+      </div>
       <DataTable<Profile>
         data={users}
         columns={columns}
         keyField="id"
         searchable
-        searchPlaceholder="Search users, shells, or stakeholder access..."
+        searchPlaceholder="Filter these results..."
         loading={loading}
         onRowClick={(user) => router.push(`/admin/users/${user.id}`)}
         emptyState={

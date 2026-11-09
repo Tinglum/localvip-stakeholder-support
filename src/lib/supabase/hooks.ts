@@ -810,9 +810,9 @@ export function useOutreachScripts(_filters?: Record<string, string>) {
 export function useOutreachScriptInsert() { return useQaInsert<OutreachScript>('outreach_scripts') }
 export function useOutreachScriptUpdate() { return useQaUpdate<OutreachScript>('outreach_scripts') }
 
-export function useProfiles(options?: UseQueryOptions) {
+export function useProfiles(options?: UseQueryOptions & { search?: string }) {
   return useQaQuery<Profile>('profiles', {
-    filters: { pageSize: 250 },
+    filters: options?.search ? { pageSize: 250, search: options.search } : { pageSize: 250 },
     orderBy: 'full_name',
     orderAsc: true,
     enabled: options?.enabled,
