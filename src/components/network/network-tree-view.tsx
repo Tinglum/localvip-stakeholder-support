@@ -39,6 +39,8 @@ interface NetworkNode {
   city: string | null
   state: string | null
   joinedAt: string | null
+  /** Soft-deleted login: kept in the tree so its downline still hangs off it. */
+  deleted?: boolean
 }
 
 interface EarningsEntry {
@@ -683,6 +685,11 @@ function MemberRow({
                 )}
               >
                 {node.type === 'business' ? 'Business' : 'Cause'}
+              </Badge>
+            ) : null}
+            {node.deleted ? (
+              <Badge variant="outline" className="shrink-0 border-red-300 text-red-700" title="This account was deleted. It stays here because of its referral history and is hidden from CRM lists.">
+                Deleted
               </Badge>
             ) : null}
             {showLevel ? (

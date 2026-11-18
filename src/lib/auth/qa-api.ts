@@ -577,6 +577,8 @@ export interface QaNodeListItem {
   referralCode: string | null
   joinedAt: string | null
   directReferralCount: number
+  /** Soft-deleted (login disabled / account archived). Only returned with includeDeleted. */
+  deleted?: boolean
 }
 
 export interface QaNodeList {
@@ -620,12 +622,14 @@ export async function fetchQaNodes(params: {
   search?: string
   page?: number
   pageSize?: number
+  includeDeleted?: boolean
 }): Promise<QaNodeList> {
   const query = new URLSearchParams()
   query.set('type', params.type || 'all')
   if (params.search) query.set('search', params.search)
   query.set('page', String(params.page ?? 1))
   query.set('pageSize', String(params.pageSize ?? 25))
+  if (params.includeDeleted) query.set('includeDeleted', 'true')
 
   const res = await fetchQaApi(`/api/dashboard/v1/Nodes?${query.toString()}`)
   return parseQaJsonResponse<QaNodeList>(res, 'The QA nodes list could not be loaded.')

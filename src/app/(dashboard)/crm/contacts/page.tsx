@@ -135,6 +135,9 @@ export default function CustomersPage() {
         page: String(page),
         pageSize: String(PAGE_SIZE),
       })
+      // Searching also finds deleted people, labelled, so a name seen in a
+      // network tree can always be looked up.
+      if (search) query.set('includeDeleted', 'true')
       const res = await fetch(`/api/dashboard/nodes?${query.toString()}`, { cache: 'no-store' })
       const json = (await res.json().catch(() => null)) as NodesResponse | null
       if (!res.ok || !json) {
@@ -387,7 +390,14 @@ export default function CustomersPage() {
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <Badge variant={meta.variant} dot>{meta.label}</Badge>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge variant={meta.variant} dot>{meta.label}</Badge>
+                        {node.deleted ? (
+                          <Badge variant="outline" className="border-red-300 text-red-700" title="Deleted: login disabled and hidden from CRM lists.">
+                            Deleted
+                          </Badge>
+                        ) : null}
+                      </div>
                     </td>
                     <td className="px-4 py-3">
                       <div className="space-y-0.5 text-surface-600">
