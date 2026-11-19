@@ -17,8 +17,9 @@ import Link from 'next/link'
 import { ArrowLeft, ExternalLink, ShieldCheck, Users, AlertTriangle } from 'lucide-react'
 import type { QaNodeDetail } from '@/lib/auth/qa-api'
 import { AccessTab } from '@/components/admin/access-tab'
+import { NodeEditTab } from '@/components/crm/node-edit-tab'
 
-type TabKey = 'overview' | 'network' | 'access'
+type TabKey = 'overview' | 'edit' | 'network' | 'access'
 
 export default function CustomerDetailPage() {
   const params = useParams<{ id: string }>()
@@ -30,12 +31,14 @@ export default function CustomerDetailPage() {
   const [error, setError] = React.useState<string | null>(null)
   const [loading, setLoading] = React.useState(true)
   const [tab, setTab] = React.useState<TabKey>('overview')
+  // Bumped after an Edit-tab save so the header and Overview show the new values.
+  const [reloadKey, setReloadKey] = React.useState(0)
 
   React.useEffect(() => {
     if (!id) return
     let cancelled = false
     void (async () => {
-      setLoading(true)
+      if (reloadKey === 0) setLoading(true)
       try {
         const res = await fetch(`/api/dashboard/nodes/${encodeURIComponent(id)}`, { cache: 'no-store' })
         const data = await res.json()
@@ -49,7 +52,7 @@ export default function CustomerDetailPage() {
       }
     })()
     return () => { cancelled = true }
-  }, [id])
+  }, [id, reloadKey])
 
   if (loading) return <div className="p-6 text-sm text-surface-500">Loading…</div>
   if (error || !node) {
@@ -63,6 +66,7 @@ export default function CustomerDetailPage() {
 
   const TABS: { key: TabKey; label: string }[] = [
     { key: 'overview', label: 'Overview' },
+    { key: 'edit', label: 'Edit' },
     { key: 'network', label: 'Network' },
     { key: 'access', label: 'Access' },
   ]
@@ -131,6 +135,7 @@ export default function CustomerDetailPage() {
       </nav>
 
       {tab === 'overview' ? <OverviewTab node={node} /> : null}
+      {tab === 'edit' ? <NodeEditTab userId={node.userId} onSaved={() => setReloadKey((k) => k + 1)} /> : null}
       {tab === 'network' ? <NetworkTab node={node} /> : null}
       {tab === 'access' ? <AccessTab userId={node.userId} /> : null}
     </div>

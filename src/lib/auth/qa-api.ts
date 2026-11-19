@@ -822,3 +822,83 @@ export async function fetchQaTransactionBreakdown(
   const res = await fetchQaApi(`/api/dashboard/v1/Transactions/${encodeURIComponent(String(id))}/breakdown`)
   return parseQaJsonResponse<QaTransactionBreakdown>(res, 'The payment breakdown could not be loaded.')
 }
+
+// ── SysAdmin Edit tab: GET/PATCH /Nodes/{userId}/edit, GET .../edit/history ──
+
+export type QaNodeEditFieldKind = 'text' | 'longtext' | 'json' | 'date' | 'bool' | 'email' | 'url'
+
+export interface QaNodeEditField {
+  key: string
+  label: string
+  kind: QaNodeEditFieldKind
+  group: string
+  maxLength: number | null
+}
+
+export interface QaNodeEditForm {
+  userId: number
+  accountId: number
+  accountType: 'business' | 'cause' | null
+  type: string
+  email: string | null
+  person: Record<string, string | null>
+  account: Record<string, string | null> | null
+  location: { latitude: number; longitude: number; fullAddress: string | null } | null
+  status: {
+    enabled: boolean
+    accountDeleted: boolean
+    role: string | null
+    roles: string[]
+    isSysAdmin: boolean
+    isSelf: boolean
+    canSetConsumerType: boolean
+    consumerType: number | null
+  }
+  fields: { person: QaNodeEditField[]; account: QaNodeEditField[] }
+  options: {
+    roles: Array<{ value: string; label: string }>
+    consumerTypes: Array<{ value: number; label: string }>
+  }
+}
+
+export interface QaNodeEditPatch {
+  person?: Record<string, string | null>
+  email?: string
+  account?: Record<string, string | null>
+  enabled?: boolean
+  role?: string
+  consumerType?: number
+  operatorName?: string | null
+}
+
+export interface QaNodeEditResult {
+  changed: number
+  geocoded?: boolean
+  geocodeFailed?: boolean
+}
+
+export interface QaNodeEditHistoryItem {
+  id: number
+  at: string
+  by: string | null
+  changes: Array<{ field: string; oldValue: string | null; newValue: string | null }>
+}
+
+export async function fetchQaNodeEdit(userId: number | string): Promise<QaNodeEditForm> {
+  const res = await fetchQaApi(`/api/dashboard/v1/Nodes/${encodeURIComponent(String(userId))}/edit`)
+  return parseQaJsonResponse<QaNodeEditForm>(res, 'This person could not be loaded for editing.')
+}
+
+export async function saveQaNodeEdit(userId: number | string, patch: QaNodeEditPatch): Promise<QaNodeEditResult> {
+  const res = await fetchQaApi(`/api/dashboard/v1/Nodes/${encodeURIComponent(String(userId))}/edit`, {
+    method: 'PATCH',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(patch),
+  })
+  return parseQaJsonResponse<QaNodeEditResult>(res, 'The changes could not be saved.')
+}
+
+export async function fetchQaNodeEditHistory(userId: number | string): Promise<{ items: QaNodeEditHistoryItem[] }> {
+  const res = await fetchQaApi(`/api/dashboard/v1/Nodes/${encodeURIComponent(String(userId))}/edit/history`)
+  return parseQaJsonResponse<{ items: QaNodeEditHistoryItem[] }>(res, 'The edit history could not be loaded.')
+}
