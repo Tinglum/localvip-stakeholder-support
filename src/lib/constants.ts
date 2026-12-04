@@ -275,6 +275,7 @@ export const NAV_ITEMS: NavItem[] = [
       { label: 'Roles', href: '/admin/roles', icon: 'Shield', minLevel: 100 },
       { label: 'Settings', href: '/admin/settings', icon: 'Settings', minLevel: 100 },
       { label: 'Audit Log', href: '/admin/audit', icon: 'ScrollText', minLevel: 90 },
+      { label: 'Olathe Vote', href: '/admin/olathe-vote', icon: 'TrendingUp', minLevel: 90 },
     ],
   },
 ]
